@@ -11,12 +11,13 @@
 <meta name="application-name" content="Poké Survivor">
 <meta name="theme-color" content="#2a5bd7">
 <meta name="format-detection" content="telephone=no">
-<title>Poké Survivor – Kanto V0.64</title>
+<title>Poké Survivor – Kanto V0.66</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%} /* V0.60 : pas de rebond, d'appui long ni de zoom */
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%} /* V0.60 : pas de rebond, d'appui long ni de zoom */
 body{position:fixed;inset:0;width:100%}
-canvas{display:block}
-#overlay{position:fixed;inset:0;display:flex;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:10;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;background:radial-gradient(ellipse at center,rgba(150,210,255,.55),rgba(40,80,150,.88));color:#fff;text-align:center;box-sizing:border-box;padding:12px}
+canvas{display:block;position:fixed;left:0;top:0;touch-action:none} /* V0.65 : taille fixée par updateViewport() */
+html,body{height:100dvh}
+#overlay{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:10;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;background:radial-gradient(ellipse at center,rgba(150,210,255,.55),rgba(40,80,150,.88));color:#fff;text-align:center;box-sizing:border-box;padding:12px}
 .wrap{margin:auto;max-width:1100px}
 .hidden{display:none!important}
 h1{font-size:50px;margin:0 0 4px;color:#FFD93B;text-shadow:4px 4px 0 #2a5bd7,-2px -2px 0 #000;letter-spacing:2px}
@@ -83,8 +84,16 @@ p{font-size:16px;line-height:1.5;margin:5px 0}
 body.touch.playing .tbtns{display:flex}
 .tbtn{width:52px;height:52px;border-radius:14px;border:3px solid #FFD93B;background:#000a;color:#fff;font-size:24px;line-height:1;padding:0;cursor:pointer;touch-action:manipulation}
 .tbtn:active{transform:scale(.92)}
+#overlay .wrap,#overlay .box,#overlay .cards,#overlay .row,#overlay p,#overlay h1,#overlay h2,#overlay .hlist,#overlay .tipbox{touch-action:pan-y} /* V0.65 : les menus défilent au doigt */
+#rotLock{display:none;position:fixed;inset:0;z-index:100;background:#0b1430;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;touch-action:none}
+#rotLock.on{display:flex}
+#rotLock .ph{width:46px;height:80px;border:5px solid #FFD93B;border-radius:10px;margin:0 auto 18px;animation:rotPh 2.2s ease-in-out infinite}
+@keyframes rotPh{0%,25%{transform:rotate(0deg)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
+#rotLock h2{color:#FFD93B;font-size:24px;margin:6px 0}#rotLock p{font-size:16px;margin:4px 0;opacity:.9}
+body.ui-compact .tbtn{width:44px;height:44px;font-size:20px;border-radius:12px}body.ui-large .tbtn{width:60px;height:60px;font-size:28px}
+body.ui-compact .tbtns{gap:6px}
 #rotHint{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:20;background:#000c;color:#FFD93B;font-size:13px;padding:5px 12px;border-radius:10px;pointer-events:none;white-space:nowrap}
-@media (orientation:portrait){body.phone #rotHint{display:block}}
+/* V0.65 : remplacé par #rotLock (paysage obligatoire) */
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .pbtn,.tipbtn,.card{touch-action:manipulation}
 @media (max-width:760px),(max-height:520px){ /* V0.60 : petits écrans */
@@ -120,17 +129,39 @@ body.touch.playing .tbtns{display:flex}
 @media (max-width:420px){.dleg{grid-template-columns:1fr}}
 .blink{animation:b 1s infinite}@keyframes b{50%{opacity:.3}}
 </style>
-<script type="text/javascript" nonce="2640c33988274959b510ba8cb2e" src="//local.adguard.org?ts=1795615723005&amp;type=content-script&amp;dmn=mail-attachment.googleusercontent.com&amp;url=https%3A%2F%2Fmail-attachment.googleusercontent.com%2Fattachment%2Fu%2F0%2F%3Fui%3D2%26ik%3D56c89686a8%26attid%3D0.1%26permmsgid%3Dmsg-a%3Ar-2529538824615945439%26th%3D1a21297dd9ec072b%26view%3Datt%26disp%3Dsafe%26realattid%3Df_mww2sqku0%26zw%26saddbat%3DANGjdJ9g-_Xxo3JLPi5I8-_Omtlst-axobin14Cwwq0z8dCXtKKVbkeTcIYa-kxQGnJ_zEDglG_bvov0YQ4i6UdXREQv9-bFFVuNbd6hml2B1GLHUZOl-i1fhbOiavDu6pymx2vBqFRcDT3df0aCYojwjjgzcUr2YQpHap4LSlbVd5wwRE3bsnmlMjlCItg1Z3HvXwPVclMN79dAu8Jh8AEDSwqqKdiC1Y9JFBGMcUzKMFFi5Y46kIBrrNwaQKV_BlRNH-SrvmY4-ycZZpXecNXNIhDWDj1aZaUUxrnp6YRRK-NfNZhGU6UBRyfOXXfyPigGfw5AGoKFAUM8PWoZ3nn7bgTWLObUEF6REupkFZ3oS7kESq09v42uOMvmBnjknjZlT40V6rDB-MKd_qZyM8mrPdSnU31USJaPPFtFGUg74NytKuxJjRUm4XxtY_Fyo1sdC27kX-FH0r0kRwJDV1pzsxbahI3sZm1oY1Qz9w_sPL6SkMLQ8vbrZAkSBlnlDKscJFt6UP0hJO2IVf67rrS-v33sfD67CASVqMW03LZhCSqLllWf4XWnRuvCgdBrX-FTdkWD2g6j0kLrAB4OrZPfhJYsBOhAhbXvVpk-qZ-YRj5isuvKxRIHNqFLAhn5m716EbcEflnTSoq74CTy0hw67CAq4z9ZNe2X_E6j8L7bsyU2QFtizK48ONRDXvbgfYEzUec1H4dzz9KbVlBD6PHLo7XkJn1NVGzfluZD5nWATR2oY2tbKfMToVHdx1BqYxeO2nHUXa2TIY9x1nNTD7n4wkt1scnUBWlCSLOnQk4ejmZHd2pF0Yqdp-HyGZYq3Bl2FrWnfWMSyM9TxI6TaBbiqqCgKGlLbmj-5tyGq-QC0ZKJvXUCEG6wKkr65QXyo7JlljCk64KDJxmS_j-xhz1R1ov9USdo6avVvs1-yDfXlEMzT4VokWXCSvBkJ3JQ2TXyfRabaKhz4QAJo7Psstfhbu7WvtEOhI5HM6_PHAJPz1C1lFKixmVsLnMhLhtrQmUIM0JuilEbv7TBEVgjBIA0CD7hMJ9kRWtaPlAP1Q&amp;app=opera.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="2640c33988274959b510ba8cb2e" src="//local.adguard.org?ts=1795615723005&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
+</head>
 <body>
 <canvas id="c"></canvas>
 <div id="overlay"></div>
 <div class="tbtns" id="tbtns"><button class="tbtn" id="bPause" title="Pause">⏸</button><button class="tbtn" id="bMap" title="Carte">🗺️</button><button class="tbtn" id="bLeg" title="Objets">🍬</button></div>
-<div id="rotHint">📱 Pour une meilleure expérience, tourne ton téléphone.</div>
+<div id="rotLock"><div class="ph"></div><h2>📱↻ MODE PAYSAGE OBLIGATOIRE</h2><p>Tourne ton appareil pour continuer.</p><p>La partie est en pause et reprendra automatiquement.</p></div>
 <div id="safe"></div>
 <script>
 (()=>{'use strict';
-const VERSION='V0.64';
-const MAJ_DATE='25/11/2026';
+const VERSION='V0.66';
+const MAJ_DATE='27/11/2026';
+/* ===== V0.66 : réglages (modifiables facilement) ===== */
+const FORMATION_PV_RACAILLOU=2;       /* formationHpMultiplier : les Racaillou de l'anneau ont PV x2 (dégâts, XP, vitesse, taille inchangés) */
+const SAVE_VERSION=66;                /* version du format de sauvegarde (la migration est idempotente et ne supprime rien) */
+/* ===== V0.65 : réglages (modifiables facilement) ===== */
+const SAVE_VER_CLE='pokeSurvivor_saveVersion'; /* nouvelle clé : n'efface et ne renomme aucune clé existante */
+const PICHU_EVOLUTION_SANS_DEGATS=45; /* Pichu -> Pikachu après 45 s d'affilée sans perdre de PV */
+const PICHU_ETINCELLES=35;            /* étincelles autour de Pichu à partir de 35 s */
+const PICHU_ALERTE=40;                /* message « sur le point d'évoluer » à 40 s */
+const PICHU_HITBOX=0.85;              /* Petit Gabarit : zone de collision -15 % (le sprite garde sa taille) */
+const PIKACHU_SOIN=0.25;              /* soin de 25 % des PV max à l'évolution en Pikachu */
+const PIERRE_ATTENTE=5;               /* Pierre Foudre gardée par Pichu : réagit 5 s après l'évolution en Pikachu */
+const ELEC_PV=[1,1.2,1.5];            /* PV : Pichu / Pikachu (+20 %) / Raichu (+25 % de plus) */
+const ELEC_DEGATS=[1,1.15,1.38];      /* dégâts : Pikachu +15 %, Raichu +20 % de plus */
+const ELEC_VITESSE=[1,0.95,0.874];    /* vitesse : Pikachu -5 %, Raichu -8 % de plus */
+const RAICHU_PORTEE=1.15;             /* Raichu : portée des attaques électriques +15 % */
+const FANTOMINUS_RAYON=0.78;          /* cercle (spirale) de Fantominus : rayon -22 % */
+const FANTOMINUS_ROTATION=1.30;       /* cercle de Fantominus : rotation +30 % */
+const RACAILLOU_VITESSE=1.25;         /* double anneau de Racaillou : fermeture +25 % (l'anneau ne tourne pas) */
+const GROLEM_VITESSE=1.20;            /* Grolem : déplacement +20 % (+25 % max) */
+const RONFLEX_ALERTE_AVANT=0.6;       /* alerte sur le bord de l'écran 0,6 s avant le saut de Ronflex */
+const UI_TAILLES={compact:{slot:34,btn:44,joy:52},normal:{slot:40,btn:52,joy:62},large:{slot:48,btn:60,joy:74}}; /* hauteur < 400 / < 650 / au-delà */
+const DPR_MAX=2;                      /* résolution du canvas limitée à x2 */
 /* ===== V0.64 : réglages (modifiables facilement) ===== */
 const PASSIFS_MAX=4;                  /* 4 passifs différents au maximum (comme les 4 attaques) (V0.63 : 7) */
 const HISTO_CLE='pokeSurvivor_historique'; /* historique des parties (clé séparée) */
@@ -272,10 +303,26 @@ const TAP=TOUCH?'click':'pointerdown'; /* sur tactile, on valide au relâcher po
 const SA={t:0,r:0,b:0,l:0};
 function readSafe(){const d=document.getElementById('safe');if(!d)return;const c=getComputedStyle(d);SA.t=parseFloat(c.paddingTop)||0;SA.r=parseFloat(c.paddingRight)||0;SA.b=parseFloat(c.paddingBottom)||0;SA.l=parseFloat(c.paddingLeft)||0}
 if(TOUCH)document.body.classList.add('touch');if(PHONE)document.body.classList.add('phone');
-function resize(){readSafe();W=cv.width=innerWidth;H=cv.height=innerHeight;
+/* ===== V0.65 : viewport réel (Safari iPhone / iPad), canvas net, 3 tailles d'interface ===== */
+let DPR=1,JR=62;const UI={mode:'normal',slot:40,btn:52};
+function vpSize(){const vv=window.visualViewport;let w=vv&&vv.width?vv.width:innerWidth,h=vv&&vv.height?vv.height:innerHeight;
+ const de=document.documentElement;if(!w||w<50)w=de.clientWidth||innerWidth;if(!h||h<50)h=de.clientHeight||innerHeight;return[Math.round(w),Math.round(h)]}
+function updateViewport(){readSafe();const sz=vpSize();W=sz[0];H=sz[1];DPR=Math.min(window.devicePixelRatio||1,DPR_MAX);
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);
  VIG=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.hypot(W,H)*0.6);
- VIG.addColorStop(0,'rgba(0,0,0,0)');VIG.addColorStop(1,'rgba(0,15,10,.5)')}
-addEventListener('resize',resize);resize();
+ VIG.addColorStop(0,'rgba(0,0,0,0)');VIG.addColorStop(1,'rgba(0,15,10,.5)');
+ const m=H<400?'compact':H<650?'normal':'large',T=UI_TAILLES[m];UI.mode=m;UI.slot=T.slot;UI.btn=T.btn;JR=T.joy;
+ for(const k in UI_TAILLES)document.body.classList.toggle('ui-'+k,k===m)}
+function scheduleVP(){updateViewport();setTimeout(updateViewport,100);setTimeout(updateViewport,300)}
+addEventListener('resize',scheduleVP);addEventListener('orientationchange',scheduleVP);addEventListener('pageshow',scheduleVP);addEventListener('focus',scheduleVP);
+if(window.visualViewport){visualViewport.addEventListener('resize',scheduleVP);visualViewport.addEventListener('scroll',updateViewport)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleVP()});
+updateViewport();
+/* V0.65 : paysage obligatoire sur tactile (verrou, pas le menu pause) */
+let orientationBlocked=false;
+function checkOrientation(){const lock=TOUCH&&H>W;if(lock===orientationBlocked)return;orientationBlocked=lock;
+ const el=document.getElementById('rotLock');if(el)el.classList.toggle('on',lock);
+ if(lock){joy=null;for(const k in keys)keys[k]=false}else scheduleVP()}
 const rand=(a,b)=>a+Math.random()*(b-a);
 const WIN_TIME=600;
 
@@ -317,7 +364,7 @@ const STARTERS={
  bulbizarre:{nm:'Bulbizarre',evo:'Herbizarre',evo2:'Florizarre',ty:'Plante',col:'#3fa34d',hp:120,sp:160,dmg:1,regen:.3,w:'feuille',ds:'Robuste : beaucoup de PV et régénération naturelle.'},
  salameche:{nm:'Salamèche',evo:'Reptincel',evo2:'Dracaufeu',ty:'Feu',col:'#e5532d',hp:90,sp:170,dmg:1.15,regen:0,w:'flammes',ds:'Offensif : +15 % de dégâts sur toutes les attaques.'},
  carapuce:{nm:'Carapuce',evo:'Carabaffe',evo2:'Tortank',ty:'Eau',col:'#2d7be5',hp:105,sp:187,dmg:1,regen:0,w:'ecume', /* V0.61 : Écume (Pistolet à O avant) */ds:'Rapide : le plus mobile des trois.'},
- pikachu:{nm:'Pikachu',evo:'Raichu',evo2:'Raichu',ty:'Électrik',col:'#e6b800',hp:84,sp:215,dmg:1,regen:0,w:'eclair',secret:1,ds:'Très rapide mais fragile. Statik : paralyse les ennemis qui le touchent.'} /* V0.62 : vitesse +25 %, PV -20 % */
+ pikachu:{nm:'Pichu',evo:'Pikachu',evo2:'Raichu',ty:'Électrik',col:'#e6b800',hp:70,sp:221,dmg:0.9,regen:0,w:'eclair',secret:1,ds:'Très rapide mais fragile. Petit Gabarit : zone de collision plus petite.'} /* V0.65 : branche Pichu -> Pikachu -> Raichu (id interne « pikachu » gardé pour les sauvegardes) */
 };
 const STARTER_IDS=Object.keys(STARTERS);
 const DRAW_P={
@@ -380,8 +427,23 @@ function drawRaichu(g,r,t,big){
  eye(g,-r*.02,-r*.38,r*.17,'#3a2a1a');eye(g,r*.44,-r*.38,r*.17,'#3a2a1a');
  for(const x of[-.24,.66]){g.fillStyle=YE;g.beginPath();g.arc(x*r,-r*.1,r*.13,0,7);g.fill()}
  smile(g,r*.22,-r*.12,r*.1)}
+/* V0.65 : Pichu */
+function drawPichu(g,r){const Y='#ffe35a',K='#2a1f1a';
+ g.strokeStyle=K;g.lineWidth=r*.11;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-r*.42,r*.6);g.lineTo(-r*.78,r*.42);g.lineTo(-r*.62,r*.22);g.lineTo(-r*.98,-r*.02);g.stroke();
+ for(const x of[-.3,.28])ball(g,x*r,r*.9,r*.18,r*.12,Y);
+ ball(g,-r*.02,r*.5,r*.48,r*.42,Y);
+ g.fillStyle=K;g.beginPath();g.ellipse(r*.12,r*.14,r*.3,r*.08,0,0,7);g.fill();
+ ball(g,r*.38,r*.42,r*.13,r*.1,Y);
+ for(const[s,ax]of[[-1,-.18],[1,.6]]){g.save();g.translate(ax*r,-r*.6);g.rotate(s*.55);
+  g.beginPath();g.ellipse(0,-r*.42,r*.32,r*.46,0,0,7);g.fillStyle=Y;g.fill();
+  g.save();g.clip();g.fillStyle=K;g.fillRect(-r*.5,-r*.95,r,r*.32);g.restore();
+  g.strokeStyle=K;g.lineWidth=Math.max(1.2,r*.06);g.stroke();g.restore()}
+ ball(g,r*.2,-r*.26,r*.68,r*.58,Y);
+ eye(g,-r*.03,-r*.32,r*.18,'#3a2a1a');eye(g,r*.45,-r*.32,r*.18,'#3a2a1a');
+ for(const x of[-.26,.7]){g.fillStyle='#ff8fa3';g.beginPath();g.arc(x*r,-r*.04,r*.12,0,7);g.fill()}
+ smile(g,r*.22,-r*.06,r*.09)}
 DRAW_P.pikachu=function(g,r,evo,t){
- if(evo){drawRaichu(g,r,t,false);return}
+ if(!evo){drawPichu(g,r);return} /* V0.65 : stade 0 = Pichu, stade 1 = Pikachu */
  const Y='#ffd83a',YD='#d9a400',BR='#7a4a1c';
  g.fillStyle=Y;g.strokeStyle=BR;g.lineWidth=Math.max(1,r*.05);g.lineJoin='round';
  g.beginPath();g.moveTo(-r*.5,r*.55);g.lineTo(-r*.95,r*.2);g.lineTo(-r*.78,r*.1);g.lineTo(-r*1.22,-r*.38);g.lineTo(-r*1.02,-r*.45);g.lineTo(-r*1.45,-r*1.0);g.lineTo(-r*.82,-r*.62);g.lineTo(-r*.98,-r*.55);g.lineTo(-r*.55,-r*.08);g.lineTo(-r*.7,0);g.lineTo(-r*.3,r*.42);g.closePath();g.fill();g.stroke();
@@ -454,7 +516,7 @@ const DRAW_P3={
   eye(g,r*.06,-r*.38,r*.19,'#8d3b2a');eye(g,r*.52,-r*.38,r*.19,'#8d3b2a');
   blush(g,-r*.12,-r*.1,r);blush(g,r*.74,-r*.1,r);smile(g,r*.3,-r*.12,r*.13)}
 };
-DRAW_P3.pikachu=function(g,r,evo,t){drawRaichu(g,r*1.05,t,true)}; /* V0.62 : Raichu, puissance max */
+DRAW_P3.pikachu=function(g,r,evo,t){drawRaichu(g,r,t,false)}; /* V0.65 : Raichu = évolution finale (plus de 2e forme) */
 const curName=()=>{const B=STARTERS[S.st],st=S.p.stage||0;return st===2?B.evo2:st===1?B.evo:B.nm};
 /* ---------- Capacités ---------- */
 const WEAPONS={
@@ -509,7 +571,7 @@ const GEMS={
  sitrus:{nm:'Super Potion',ds:'+60 PV (boss)',col:'#ffa726',glow:'255,210,120'}, /* V0.58 : spray jaune / orange */
  hyper:{nm:'Hyper Potion',ds:'+90 % PV (très rare)',col:'#ec407a',glow:'255,120,200'}, /* V0.58 : nouvel objet */
  aimant:{nm:'Aimant à XP',ds:'attire toute l\'XP (rarissime)',col:'#e53935',glow:'130,200,255'}, /* V0.60 : nouvel objet */
- foudre:{nm:'Pierre Foudre',ds:'Pikachu évolue en Raichu',col:'#8bc34a',glow:'255,235,80'} /* V0.62 */
+ foudre:{nm:'Pierre Foudre',ds:'Pikachu → Raichu (gardée par Pichu)',col:'#8bc34a',glow:'255,235,80'} /* V0.62 */
 };
 const gemKind=g=>g.foudre?'foudre':g.aimant?'aimant':g.hyper?'hyper':g.heal?(g.heal>=50?'sitrus':'oran'):g.v>=20?'rare':g.v>=3?'super':'bonbon';
 function gemSprite(k){return cached('gem_'+k,48,g=>{
@@ -569,7 +631,7 @@ const ETYPES={
  tauros:{nm:'Tauros',col:'#c8905a',r:17,hp:55,sp:72,dmg:16,xp:4,ai:'charge',tip:'⚠️ Tauros : il charge en ligne droite, sors de la bande ROUGE !'},
  electrode:{nm:'Électrode',col:'#e84a4a',r:14,hp:28,sp:125,dmg:10,xp:3,ai:'bomb',tip:'⚠️ Électrode : il explose, fuis le cercle JAUNE !'},
  ectoplasma:{nm:'Ectoplasma',col:'#8e6bd0',r:30,hp:380,sp:58,dmg:20,xp:25,ai:'caster',heavy:1,tip:'⚠️ Ectoplasma (élite) : il lance des zones VIOLETTES sur toi !'},
- grolem:{nm:'Grolem',col:'#9aa07a',r:34,hp:650,sp:40,dmg:25,xp:30,ai:'quake',heavy:1,tip:'⚠️ Grolem (élite) : Séisme, éloigne-toi de l’onde ORANGE !'},
+ grolem:{nm:'Grolem',col:'#9aa07a',r:34,hp:650,sp:Math.round(40*GROLEM_VITESSE) /* V0.65 */,dmg:25,xp:30,ai:'quake',heavy:1,tip:'⚠️ Grolem (élite) : Séisme, éloigne-toi de l’onde ORANGE !'},
  missingno:{nm:'MissingNo.',col:'#888888',r:34,hp:1,sp:0,dmg:0,xp:0,boss:1}, /* V0.61 : fin sombre */
  mewtwo:{nm:'Mewtwo',col:'#d9c3e6',r:40,hp:9000,sp:105, /* V0.57 : vitesse 72 -> 105 */dmg:35,xp:150,boss:1,ai:'psy'}
 };
@@ -714,18 +776,19 @@ function drawBg(cx,cy){
  }}
 /* ---------- Entrées (clavier, aucun clic nécessaire) ---------- */
 const keys={};
-/* V0.2 : protection légère (raccourcis outils dev / clic droit) */
+/* V0.2 : protection légère (touches des outils dev / clic droit) */
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  if(e.code==='F12'||(e.ctrlKey&&e.shiftKey&&['KeyI','KeyJ','KeyC'].includes(e.code))||(e.ctrlKey&&['KeyU','KeyS'].includes(e.code))){e.preventDefault();return}
+ 
  keys[e.code]=true;
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','F1','F2'].includes(e.code))e.preventDefault(); /* V0.56 : F1/F2 réservées au mode test */
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
  if(!S&&!e.repeat&&MENU.v==='select'){const lk=(e.key||'').toLowerCase();if(lk==='a'){tipStep(-1);return}if(lk==='e'){tipStep(1);return}} /* V0.58 : astuces A / E */
  if(!e.repeat)onKey(e.code)});
 addEventListener('keyup',e=>keys[e.code]=false);
 let joy=null;
 /* V0.60 : joystick fixe visible en bas à gauche (tactile) + joystick libre à l'endroit touché (comportement conservé) */
-const JR=62;const joyBase=()=>({x:SA.l+JR+34,y:H-SA.b-JR-40});
+const joyBase=()=>({x:SA.l+JR+34,y:H-SA.b-JR-40});
 cv.addEventListener('pointerdown',e=>{if(!(S&&S.mode==='play'))return;if(joy&&joy.id!==e.pointerId)return;
  const B=joyBase(),inBase=TOUCH&&Math.hypot(e.clientX-B.x,e.clientY-B.y)<JR*1.8;
  joy=inBase?{ox:B.x,oy:B.y,x:e.clientX,y:e.clientY,id:e.pointerId,fixed:true}:{ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -745,6 +808,13 @@ if(TOUCH)addEventListener('blur',autoPause);
 /* V0.62 : options et sauvegardes */
 const GLX={reduit:false};try{GLX.reduit=localStorage.getItem(GLITCH_CLE)==='1'}catch(err){}
 function toggleGlitch(){GLX.reduit=!GLX.reduit;try{localStorage.setItem(GLITCH_CLE,GLX.reduit?'1':'0')}catch(err){}}
+/* ===== V0.65 : migration des sauvegardes (idempotente, ne supprime rien) =====
+   V0.64 -> V0.65 : la clé « Pikachu débloqué » (PIKA_CLE) est gardée telle quelle et débloque désormais Pichu. */
+function migrateSave(){let v=0;try{v=+(localStorage.getItem(SAVE_VER_CLE)||0)}catch(err){return}
+ if(v>=SAVE_VERSION)return;
+ try{const raw=localStorage.getItem(HISTO_CLE);
+  if(raw){const H=JSON.parse(raw);if(H&&Array.isArray(H.list)){if(!H.stats||typeof H.stats!=='object')H.stats={};if(!H.stats.wins)H.stats.wins={};if(H.stats.serie===undefined)H.stats.serie=0;localStorage.setItem(HISTO_CLE,JSON.stringify(H))}}
+  localStorage.setItem(SAVE_VER_CLE,String(SAVE_VERSION))}catch(err){}}
 function pikaOk(){try{return localStorage.getItem(PIKA_CLE)==='1'}catch(err){return false}}
 function setPika(){try{localStorage.setItem(PIKA_CLE,'1')}catch(err){}}
 let S=null,selIdx=0,showLegend=!TOUCH,showMap=true; /* V0.64 : mini-carte */ /* V0.60 : légende masquée par défaut sur tactile */
@@ -753,14 +823,15 @@ function newGame(st){
   
   p:{x:0,y:0,r:17,speed:170,hp:STARTERS[st].hp,maxHp:STARTERS[st].hp,lvl:1,xp:0,xpNext:5,magnet:70,dmg:1,cd:1,regen:0,inv:0,face:1,dx:1,dy:0,evolved:false,stage:0,walk:0},
   w:{[STARTERS[st].w]:NIVEAU_ATTAQUE_DEPART}, /* V0.56 : attaque de départ niv. 1 (V0.2 à V0.55 : niv. 2) */
-  pas:{},timers:{},dmgS:{},recId:Date.now(),dist:0,explored:new Set(),path:[],pathT:0,secretsVus:{},later:[],zaps:[],zones:[],cages:[],shadows:[],dash:null, /* V0.63 : shadows */enemies:[],proj:[], /* V0.62 */ gems:[],parts:[],nums:[],bolts:[],
+  pas:{},timers:{},hitT:0,best:0,stoneHeld:false,stoneT:0,warns:[],dmgS:{}, /* V0.65 */recId:Date.now(),dist:0,explored:new Set(),path:[],pathT:0,secretsVus:{},later:[],zaps:[],zones:[],cages:[],shadows:[],dash:null, /* V0.63 : shadows */enemies:[],proj:[], /* V0.62 */ gems:[],parts:[],nums:[],bolts:[],
   spawnAcc:0,bossNext:180,bossN:0,hordeNext:PREMIERE_HORDE,pendingLv:0,orbAng:0,msg:null,choices:[],sel:0,got:{},evo:{},beams:[],orbs:null,auraR:0,sunA:0,
   hz:[],shake:0,bossIdx:0,eliteNext:PREMIERE_ELITE,stampNext:270,seen:{},
   forms:[],spiralNext:240,ringNext:270+Math.random()*15,clouds:[],idle:{ax:0,ay:0,t:0}}; /* V0.5 + V0.55 */
- recalc();ov.classList.add('hidden');banner(`${STARTERS[st].nm}, survis 8 minutes puis bats Mewtwo !`)}
+ recalc();ov.classList.add('hidden');banner(`${STARTERS[st].nm}, survis 8 minutes puis bats Mewtwo !`);}
 function banner(t){S.msg={t,life:2.8}}
 
 function onKey(c){
+ if(orientationBlocked)return; /* V0.65 */
  const go=c==='Enter'||c==='Space'||c==='NumpadEnter';
  if(!S){
   if(MENU.v!=='select'){menuKey(c,go);return} /* V0.64 : historique */
@@ -775,8 +846,6 @@ function onKey(c){
  if(S.mode==='over'||S.mode==='win'||S.mode==='quit'){if(S.mode==='win'&&c==='KeyC'){continueDark();return}if(go){S=null;showSelect()}return} /* V0.61 : C = Continuer… ? */ /* V0.59 : + partie abandonnée */
  if(S.mode==='play'){if(c==='KeyP'||c==='Escape'){S.mode='pause';S.pauseSel=0;S.pauseConfirm=false;showPause()}else if(c==='KeyH')showLegend=!showLegend;
   else if(c==='KeyM')showMap=!showMap; /* V0.64 */
-  else if(c==='F1')startSpiral(); /* V0.56 mode test */
-  else if(c==='F2')startRing(); /* V0.56 mode test */
   return}
  if(S.mode==='pause'){ /* V0.59 : menu pause */
   if(S.pauseConfirm){if(go||c==='KeyX')pauseAction('oui');else if(c==='Escape')pauseAction('non');return}
@@ -799,13 +868,19 @@ function onKey(c){
 
 function recalc(){
  const P=S.pas,p=S.p,ev=p.evolved,B=STARTERS[S.st],st3=p.stage===2;
+ if(S.st==='pikachu'){const st=p.stage||0; /* V0.65 : Pichu / Pikachu / Raichu */
+  p.speed=B.sp*ELEC_VITESSE[st]*(1+0.1*(P.vitesse||0));
+  const old=p.maxHp;p.maxHp=Math.round(B.hp*ELEC_PV[st])+20*(P.pv||0);if(p.maxHp>old)p.hp+=p.maxHp-old;
+  p.dmg=B.dmg*ELEC_DEGATS[st]*(1+0.12*(P.puissance||0));p.cd=1-0.08*(P.agilite||0);
+  p.magnet=70*(1+0.35*(P.aimant||0));p.regen=B.regen+0.4*(P.regen||0);
+  p.r=st===2?25:st===1?21:17;p.hr=p.r*(st===0?PICHU_HITBOX:1);return}
  const pk=S.st==='pikachu';p.speed=B.sp*(1+0.1*(P.vitesse||0))*(ev?(pk?0.95:1.1):1)*(st3?(pk?1:1.1):1); /* V0.62 : Raichu un peu moins rapide */
  const old=p.maxHp;p.maxHp=B.hp+20*(P.pv||0)+(ev?30:0)+(st3?80:0);if(p.maxHp>old)p.hp+=p.maxHp-old;
  p.dmg=B.dmg*(1+0.12*(P.puissance||0))*(ev?1.2:1)*(st3?1.35:1);
  p.cd=1-0.08*(P.agilite||0);
  p.magnet=70*(1+0.35*(P.aimant||0))*(st3?1.2:1);
  p.regen=B.regen+0.4*(P.regen||0)+(st3?0.5:0);
- p.r=st3?25:ev?21:17}
+ p.r=st3?25:ev?21:17;p.hr=p.r}
 
 /* ---------- Montée de niveau ---------- */
 function fusionsReady(){ /* V0.62 : fusion arme + passif, ou arme + arme (+ niveau) pour Pikachu */
@@ -895,7 +970,7 @@ function hurt(e,d){
   else if(Math.random()<(e.heavy?AIMANT_CHANCE_ELITE:AIMANT_CHANCE_NORMAL)){S.gems.push({x:e.x,y:e.y,aimant:1});banner('🧲 Un Aimant à XP est tombé !')} /* V0.60 */
   else if(Math.random()<(e.heavy?HYPER_CHANCE_ELITE:HYPER_CHANCE_NORMAL)){S.gems.push({x:e.x,y:e.y,heal:1,hyper:1});banner('🌈 Une Hyper Potion est tombée !')} /* V0.58 */
   else if(Math.random()<(e.heavy?0.35:0.012))S.gems.push({x:e.x,y:e.y,heal:25});
-  if(S.st==='pikachu'&&S.p.stage<1&&!S.pierreDrop&&(e.boss||(e.heavy&&Math.random()<PIERRE_FOUDRE_CHANCE_ELITE))){S.gems.push({x:e.x,y:e.y+26,foudre:1});S.pierreDrop=true;banner('⚡ Une Pierre Foudre est tombée !')} /* V0.62 */
+  if(S.st==='pikachu'&&S.p.stage<2&&!S.stoneHeld&&!S.pierreDrop&&(e.boss||(e.heavy&&Math.random()<PIERRE_FOUDRE_CHANCE_ELITE))){S.gems.push({x:e.x,y:e.y+26,foudre:1});S.pierreDrop=true;banner('⚡ Une Pierre Foudre est tombée !')} /* V0.62 */
   for(let i=0;i<(ALLEGE?3:6);i++)S.parts.push({x:e.x,y:e.y,vx:rand(-120,120),vy:rand(-120,120),life:0.4,col:e.col,r:rand(2,4)}); /* V0.60 : moins de particules sur mobile */
   if(S.gems.length>500){const ix=S.gems.findIndex(x=>!x.hyper&&!x.aimant&&!x.foudre); /* V0.60 : Aimant protégé aussi */const g=S.gems.splice(ix<0?0:ix,1)[0]; /* V0.58 : ne jamais supprimer une Hyper Potion */if(!g.heal){const t=S.gems.find(x=>!x.heal&&x.v<20);if(t)t.v+=g.v}}
  }
@@ -951,7 +1026,7 @@ function updateWeapons(){
  /* Tonnerre / Fatal-Foudre — V0.62 : +1 éclair par niveau de Multi-Coups */
  if((L=S.w.tonnerre)){D=sig('tonnerre');SRC=srcK('tonnerre');E=S.evo.tonnerre;
   if(cdReady('tonnerre',E?0.8:3-0.25*L)){const vis=S.enemies.filter(e=>!e.dead&&onScreen(e)),n=(E?5:L)+MC;
-   for(let i=0;i<n&&vis.length;i++){const e=vis.splice(Math.random()*vis.length|0,1)[0],R=E?100:55+6*L;
+   for(let i=0;i<n&&vis.length;i++){const e=vis.splice(Math.random()*vis.length|0,1)[0],R=(E?100:55+6*L)*elecK();
     S.bolts.push({x:e.x,y:e.y,R,life:0.3});
     for(const o of S.enemies)if((o.x-e.x)**2+(o.y-e.y)**2<(R+o.r)**2)hurt(o,(E?110:25+12*L)*D)}}}
  /* Tranch'Herbe / Lance-Soleil — V0.62 : Lance-Soleil remplace les feuilles, rayons plus grands, +1 rayon par niveau de Multi-Coups */
@@ -979,7 +1054,7 @@ function updateWeapons(){
     else S.timers.viveatk=0.3}}
  /* Cage-Éclair : anneau qui paralyse */
  if((L=S.w.cage)){D=sig('cage');SRC=srcK('cage');
-  if(cdReady('cage',2.4-0.2*L)){const R=80+10*L,cDmg=(12+5*L)*D,cPar=0.9+0.15*L; /* V0.64 : valeurs figées (corrige les anneaux en plus à dégâts NaN) */for(let i=0;i<=MC;i++){const RR=R+i*45;S.later.push({src:SRC,t:i*0.22,f:()=>S.cages.push({src:SRC,r0:24,R:RR,t:0,T:0.35,hit:new Set(),dmg:cDmg,par:cPar})})}}}
+  if(cdReady('cage',2.4-0.2*L)){const R=(80+10*L)*elecK(),cDmg=(12+5*L)*D,cPar=0.9+0.15*L; /* V0.64 : valeurs figées (corrige les anneaux en plus à dégâts NaN) */for(let i=0;i<=MC;i++){const RR=R+i*45;S.later.push({src:SRC,t:i*0.22,f:()=>S.cages.push({src:SRC,r0:24,R:RR,t:0,T:0.35,hit:new Set(),dmg:cDmg,par:cPar})})}}}
  updateShadows(); /* V0.63 */
  updatePikaFx();
 }
@@ -999,8 +1074,8 @@ function chain(hops,dmg,big){const p=S.p,f=nearest(1)[0];if(!f)return;
  if((f.x-p.x)**2+(f.y-p.y)**2>Math.pow(Math.max(W,H)*0.6,2))return;
  const pts=[[p.x,p.y]],done=new Set();let cur=f;
  for(let k=0;k<=hops&&cur;k++){done.add(cur);pts.push([cur.x,cur.y]);hurt(cur,dmg);
-  if(big)S.zones.push({src:'solfoudre',x:cur.x,y:cur.y,r:48,t:FOUDRE_SOL_DUREE,tick:0,dmg:dmg*0.12});
-  let nx=null,nd=ECLAIR_PORTEE*ECLAIR_PORTEE*(big?1.6:1);
+  if(big)S.zones.push({src:'solfoudre',x:cur.x,y:cur.y,r:48*elecK(),t:FOUDRE_SOL_DUREE,tick:0,dmg:dmg*0.12});
+  let nx=null,nd=Math.pow(ECLAIR_PORTEE*elecK(),2)*(big?1.6:1);
   for(const o of S.enemies){if(o.dead||done.has(o)||o.invul)continue;const dd=(o.x-cur.x)**2+(o.y-cur.y)**2;if(dd<nd){nd=dd;nx=o}}cur=nx}
  S.zaps.push({pts,life:0.18,big})}
 /* V0.62 : Vive-Attaque vise le plus gros groupe d'ennemis proche */
@@ -1084,20 +1159,20 @@ function delaySpecials(sec,spread){const t=S.t;
  S.stampNext=Math.max(S.stampNext,t+sec+8*spread);S.spiralNext=Math.max(S.spiralNext,t+sec+15*spread);S.ringNext=Math.max(S.ringNext,t+sec+30*spread)}
 /* ===== V0.55 : formations (spirale de Fantominus, anneau de Racaillou) ===== */
 const formMul=()=>Math.max(0.7,1/(1+0.03*Math.max(0,threat()-4))); /* Menace : un peu plus fréquent */
-function startSpiral(){const p=S.p,n=ALLEGE?Math.min(SPIRALE_MONSTRES_PAR_ANNEAU,Math.floor(SPIRALE_MOBILE_MAX/SPIRALE_ANNEAUX)):SPIRALE_MONSTRES_PAR_ANNEAU,F={kind:'spiral',x:p.x,y:p.y,R:430,Rmin:55,ang:Math.random()*6.28,spin:0.9*SPIRALE_VITESSE_ROTATION,shrink:45,members:[],rings:SPIRALE_ANNEAUX}; /* V0.60 : 6 x 16 = 96 (mobile : 60), rotation x1,5 */
+function startSpiral(){const p=S.p,n=ALLEGE?Math.min(SPIRALE_MONSTRES_PAR_ANNEAU,Math.floor(SPIRALE_MOBILE_MAX/SPIRALE_ANNEAUX)):SPIRALE_MONSTRES_PAR_ANNEAU,F={kind:'spiral',x:p.x,y:p.y,R:Math.round(430*FANTOMINUS_RAYON),Rmin:55,ang:Math.random()*6.28,spin:0.9*SPIRALE_VITESSE_ROTATION*FANTOMINUS_ROTATION,shrink:45,members:[],rings:SPIRALE_ANNEAUX,ec:SPIRALE_ECART*FANTOMINUS_RAYON}; /* V0.65 : rayon -22 %, rotation +30 % */ /* V0.60 : 6 x 16 = 96 (mobile : 60), rotation x1,5 */
  /* V0.57 : 3 anneaux décalés (bras de spirale) = 48 Fantominus, bien espacés */
- for(let k=0;k<SPIRALE_ANNEAUX;k++)for(let i=0;i<n;i++){const a=(i+k/SPIRALE_ANNEAUX)*Math.PI*2/n+k*0.35,ro=k*SPIRALE_ECART,e=spawn('fantominus',F.ang+a,F.R+ro);
+ for(let k=0;k<SPIRALE_ANNEAUX;k++)for(let i=0;i<n;i++){const a=(i+k/SPIRALE_ANNEAUX)*Math.PI*2/n+k*0.35,ro=k*F.ec,e=spawn('fantominus',F.ang+a,F.R+ro);
   e.form=F;e.slot=a;e.ro=ro;e.dmg*=SPIRALE_DEGATS;F.members.push(e)}
  S.forms.push(F);banner('👻 Spirale de '+F.members.length+' Fantominus ! Perce-la ou sors du cercle violet VITE !')}
 function startRing(){const p=S.p,R0=360,gw0=0.55,g0=Math.random()*6.28; /* V0.61 : double anneau, 1 sortie par cercle, sorties décalées */
  const dec=(ANNEAU_DECALAGE_SORTIES[0]+Math.random()*(ANNEAU_DECALAGE_SORTIES[1]-ANNEAU_DECALAGE_SORTIES[0]))*Math.PI/180*(Math.random()<.5?-1:1);
  const layers=[{ro:0,g:g0},{ro:ANNEAU_ECART,g:g0+dec}];
- const F={kind:'ring',x:p.x,y:p.y,R:R0,Rmin:95,shrink:24*ANNEAU_VITESSE_FERMETURE,hold:3,layers,members:[]};
+ const F={kind:'ring',x:p.x,y:p.y,R:R0,Rmin:95,shrink:24*ANNEAU_VITESSE_FERMETURE*RACAILLOU_VITESSE /* V0.65 */,hold:3,layers,members:[]};
  for(const L of layers){const RR=R0+L.ro;L.gw=gw0*R0/RR; /* même largeur de sortie en px que la V0.60 */
   const step=44/RR;
   for(let a=0;a<Math.PI*2;a+=step){
    const d=Math.abs(((a-L.g)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);if(d<L.gw/2)continue;
-   const e=spawn('racaillou',a,RR);e.form=F;e.slot=a;e.ro=L.ro;e.wall=1;F.members.push(e)}}
+   const e=spawn('racaillou',a,RR);e.hp*=FORMATION_PV_RACAILLOU;e.maxHp*=FORMATION_PV_RACAILLOU;e.formationHpMultiplier=FORMATION_PV_RACAILLOU; /* V0.66 : PV x2 dès que le Racaillou rejoint la formation */e.form=F;e.slot=a;e.ro=L.ro;e.wall=1;F.members.push(e)}}
  S.forms.push(F);banner('🪨 Double anneau de Racaillou ! Sors par la 1re sortie VERTE puis glisse vers la 2e !')}
 function updateForms(){const p=S.p,t=S.t;
  if(!(S.mewtwo&&MEWTWO_MODE_DUEL)&&!S.dark&&t>=S.spiralNext){S.spiralNext=t+60*formMul();startSpiral()}
@@ -1118,16 +1193,16 @@ function updateIdle(){const p=S.p,I=S.idle;
  if(Math.hypot(p.x-I.ax,p.y-I.ay)>IDLE_DIST){I.ax=p.x;I.ay=p.y;I.t=0}else I.t+=DT;
  if(I.t>=IDLE_MAX){I.t=0;S.clouds.push({x:p.x,y:p.y,t:CLOUD_T,tick:0});banner('☁️ Tu restes trop sur place : nuage toxique ! Bouge !')}
  for(const c of S.clouds){c.t-=DT;
-  if(Math.hypot(p.x-c.x,p.y-c.y)<CLOUD_R){const d=p.maxHp*CLOUD_DPS*DT;p.hp-=d;c.tick+=d;
+  if(Math.hypot(p.x-c.x,p.y-c.y)<CLOUD_R){const d=p.maxHp*CLOUD_DPS*DT;p.hp-=d;noteHit();c.tick+=d;
    if(c.tick>=3){S.nums.push({x:p.x,y:p.y-34,v:'-'+Math.round(c.tick)+' ☁️',life:0.8,c:'#76ff03',big:1});c.tick=0}}}
  S.clouds=S.clouds.filter(c=>c.t>0)}
 /* V0.5 : zones d'attaque signalées (télégraphes) */
 function addHz(o){o.t0=o.t;S.hz.push(o)}
 function hzHit(h,p){const dx=p.x-h.x,dy=p.y-h.y;
- if(h.kind==='circle')return dx*dx+dy*dy<(h.r+p.r*0.5)**2;
- const c=Math.cos(h.a),s=Math.sin(h.a),t=dx*c+dy*s;return t>=-p.r&&t<=h.len+p.r&&Math.abs(-dx*s+dy*c)<h.w/2+p.r*0.5}
+ if(h.kind==='circle')return dx*dx+dy*dy<(h.r+p.hr*0.5)**2;
+ const c=Math.cos(h.a),s=Math.sin(h.a),t=dx*c+dy*s;return t>=-p.hr&&t<=h.len+p.hr&&Math.abs(-dx*s+dy*c)<h.w/2+p.hr*0.5}
 function hitPlayer(d){const p=S.p;if((p.hzInv||0)>S.t)return;p.hzInv=S.t+0.25; /* V0.57 : zones superposées = 1 seul coup (évite les one-shot du triple rayon) */
- p.hp-=d;p.inv=Math.max(p.inv,0.35);S.shake=Math.max(S.shake,0.25);
+ p.hp-=d;noteHit();p.inv=Math.max(p.inv,0.35);S.shake=Math.max(S.shake,0.25);
  S.nums.push({x:p.x,y:p.y-34,v:'-'+Math.round(d),life:0.9,c:'#ff5252',big:1})}
 function updateHazards(){const p=S.p;
  for(const h of S.hz){
@@ -1171,12 +1246,14 @@ function aiStep(e,dx,dy,d,es){
   if(e.st==='jump'){e.tm-=DT;
    if(e.tm>e.jt)return[0,0]; /* préparation : le cercle rouge se remplit */
    const k=1-Math.max(0,e.tm)/e.jt;e.x=e.sx+(e.tx-e.sx)*k;e.y=e.sy+(e.ty-e.sy)*k;e.jz=Math.sin(k*Math.PI)*110;
-   if(e.tm<=0){e.st='chase';e.cd=RONFLEX_RECHARGE_SAUT;e.jz=0;e.first=false}return[0,0]}
+   if(e.tm<=0){e.st='chase';e.cd=RONFLEX_RECHARGE_SAUT;e.jz=0;e.first=false;e.preW=false}return[0,0]}
   {const first=!e.jumped;e.cd-=DT;
+   if(!first&&!e.preW&&e.cd<=RONFLEX_ALERTE_AVANT&&d<650&&!onScreen(e)){e.preW=true;addWarning({src:e,icon:'⚠️💤',col:'#d7b98e',dur:RONFLEX_ALERTE_AVANT+RONFLEX_SAUT_ALERTE_NORMAL+0.4})} /* V0.65 */
    if(first||(e.cd<=0&&d<650)){const al=first?RONFLEX_PREMIER_SAUT_ALERTE:RONFLEX_SAUT_ALERTE_NORMAL;
     e.jumped=true;e.first=first;e.st='jump';e.tm=al;e.jt=Math.min(al,1.4/RONFLEX_VITESSE_SAUT);e.sx=e.x;e.sy=e.y;e.tx=p.x;e.ty=p.y;
     addHz({kind:'circle',x:p.x,y:p.y,r:150,t:al,dmg:40*DM,col:'255,30,30',big:true});
-    if(first)banner('😴 Ronflex saute sur toi ! Sors du cercle ROUGE !')}}
+    if(first)banner('😴 Ronflex saute sur toi ! Sors du cercle ROUGE !');
+    if(!onScreen(e)&&(first||!e.preW))addWarning({src:e,icon:'⚠️💤',col:'#d7b98e',dur:al+0.4})}} /* V0.65 : alerte directionnelle */
   return null;
  case 'psy':
   /* V0.57 : dash de chasse (télégraphe rose puis ruée), empêche de semer Mewtwo */
@@ -1208,8 +1285,8 @@ function updateEnemies(){
   if(e.wavy){const w=Math.sin(e.ph)*60;vx+=-dy/d*w;vy+=dx/d*w}
   if(par){vx=0;vy=0} /* V0.62 : paralysé */
   e.x+=vx*DT;e.y+=vy*DT;e.face=dx<0?-1:1;
-  if(e.invul){if(d<e.r*0.8+p.r)p.hp=0} /* V0.61 : contact avec MissingNo. = K.O. */
-  else if(d<e.r+p.r&&p.inv<=0){p.hp-=e.dmg;p.inv=0.5;if(S.st==='pikachu'&&!e.boss&&Math.random()<PIKA_STATIK){paralyse(e,PARALYSIE_DUREE);S.nums.push({x:e.x,y:e.y-e.r-8,v:'⚡ Statik',life:0.8,c:'#ffeb3b',big:1})} /* V0.62 */S.parts.push({x:p.x,y:p.y,vx:0,vy:-40,life:0.4,col:'#f33',r:6})}
+  if(e.invul){if(d<e.r*0.8+p.hr)p.hp=0} /* V0.61 : contact avec MissingNo. = K.O. */
+  else if(d<e.r+p.hr&&p.inv<=0){p.hp-=e.dmg;p.inv=0.5;noteHit();if(S.st==='pikachu'&&p.stage>=1&&!e.boss&&Math.random()<PIKA_STATIK) /* V0.65 : Statik seulement Pikachu / Raichu */{paralyse(e,PARALYSIE_DUREE);S.nums.push({x:e.x,y:e.y-e.r-8,v:'⚡ Statik',life:0.8,c:'#ffeb3b',big:1})} /* V0.62 */S.parts.push({x:p.x,y:p.y,vx:0,vy:-40,life:0.4,col:'#f33',r:6})}
   const k=Math.floor(e.x/G)+','+Math.floor(e.y/G);(grid.get(k)||grid.set(k,[]).get(k)).push(e)}
  for(const e of S.enemies){
   const gx=Math.floor(e.x/G),gy=Math.floor(e.y/G);
@@ -1227,18 +1304,48 @@ function updateGems(){
   if(d<p.r+8){g.taken=true;const k=gemKind(g);S.got[k]=(S.got[k]||0)+1;
    for(let i=0;i<4;i++)S.parts.push({x:p.x,y:p.y,vx:rand(-80,80),vy:rand(-120,-30),life:0.35,col:GEMS[k].col,r:2.5});
    if(g.aimant){pullXP();S.nums.push({x:p.x,y:p.y-30,v:'🧲 Aimant à XP !',life:1.6,c:'#82cfff',big:1});banner('🧲 Aimant à XP ! Toute l\'XP arrive !')} /* V0.60 */
-   else if(g.foudre){if(S.st==='pikachu'&&p.stage<1){const ps=p.stage,pe=p.evolved;p.evolved=true;p.stage=1;recalc();p.hp=p.maxHp;banner('⚡ Pierre Foudre ! Pikachu évolue en Raichu ! ⚡');startEvo(ps,pe)}} /* V0.62 */
+   else if(g.foudre){if(S.st==='pikachu'){if(p.stage===0){S.stoneHeld=true;banner('⚡ Pierre Foudre obtenue ! Elle réagira quand Pichu aura évolué…')}else if(p.stage===1&&!S.stoneT)evolveRaichu()}} /* V0.65 */
      else if(g.hyper){p.hp=Math.min(p.maxHp,p.hp+p.maxHp*HYPER_POTION_SOIN);S.nums.push({x:p.x,y:p.y-30,v:'Hyper Potion ! +'+Math.round(HYPER_POTION_SOIN*100)+' % PV',life:1.6,c:'#ff80ab',big:1});banner('🌈 Hyper Potion ! +'+Math.round(HYPER_POTION_SOIN*100)+' % PV')} /* V0.58 */
    else if(g.heal){p.hp=Math.min(p.maxHp,p.hp+g.heal);S.nums.push({x:p.x,y:p.y-30,v:`${GEMS[k].nm} +${g.heal} PV`,life:1.2,c:'#69f0ae',big:1})}
    else{p.xp+=g.v;
     if(k!=='bonbon'&&g.v>=25)S.nums.push({x:p.x,y:p.y-30,v:`${GEMS[k].nm} +${g.v} XP` /* V0.62 : plus de texte XP sous 25 */,life:1,c:GEMS[k].col,big:1});
     while(p.xp>=p.xpNext){p.xp-=p.xpNext;p.lvl++;p.xpNext=Math.floor(5+p.lvl*2.5+p.lvl*p.lvl*0.1); /* V0.2 : montée de niveau plus rapide */ S.pendingLv++; /* V0.3 : correctif, ce compteur était désactivé en V0.2 */
-     if(p.lvl>=NIVEAU_EVO_FINALE&&p.stage<2){const ps=p.stage,pe=p.evolved;p.stage=2;p.evolved=true;recalc();p.hp=p.maxHp;banner(S.st==='pikachu'?(ps<1?'⚡ Pikachu évolue en Raichu ! ⚡':'⚡ Raichu libère toute sa puissance ! ⚡'):`🔥 ${STARTERS[S.st].evo} évolue en ${STARTERS[S.st].evo2} ! 🔥`); /* V0.5 */
+     if(p.lvl>=NIVEAU_EVO_FINALE&&p.stage<2&&S.st!=='pikachu'){ /* V0.65 : la branche électrique évolue par Amitié puis Pierre Foudre */const ps=p.stage,pe=p.evolved;p.stage=2;p.evolved=true;recalc();p.hp=p.maxHp;banner(`🔥 ${STARTERS[S.st].evo} évolue en ${STARTERS[S.st].evo2} ! 🔥`); /* V0.5 */
       startEvo(ps,pe)} /* V0.60 : animation d'évolution sans flash */
      if(p.lvl>=15&&!p.evolved&&S.st!=='pikachu'){ /* V0.62 : Pikachu évolue avec la Pierre Foudre */const ps=p.stage,pe=p.evolved;p.evolved=true;p.stage=Math.max(p.stage,1);recalc();banner(`✨ ${STARTERS[S.st].nm} évolue en ${STARTERS[S.st].evo} ! ✨`);
       startEvo(ps,pe)}}}}} /* V0.60 */
  S.gems=S.gems.filter(g=>!g.taken)}
 
+/* ===== V0.65 : Amitié de Pichu, série sans dégâts, Pierre Foudre en attente ===== */
+function elecK(){return S.st==='pikachu'&&S.p.stage===2?RAICHU_PORTEE:1}
+function noteHit(){const p=S.p,cur=S.t-S.hitT;if(cur>S.best)S.best=cur;
+ if(S.st==='pikachu'&&p.stage===0&&!S.evoAnim&&cur>=1&&S.t-(S.amiMsg||-9)>=1){S.amiMsg=S.t;S.amiFlash=0.5;S.nums.push({x:p.x,y:p.y-44,v:'💔 Amitié perdue !',life:1.1,c:'#ff8a80',big:1})}
+ S.hitT=S.t;S.amiWarn=false}
+function updateFriendship(dt){const p=S.p,cur=S.t-S.hitT;if(cur>S.best)S.best=cur;
+ if(S.amiFlash>0)S.amiFlash-=dt;
+ if(S.st!=='pikachu'||S.evoAnim||p.hp<=0)return;
+ if(p.stage===0){
+  if(cur>=PICHU_ETINCELLES&&Math.random()<dt*14)S.parts.push({x:p.x+rand(-22,22),y:p.y+rand(-26,16),vx:rand(-40,40),vy:rand(-70,-20),life:0.35,col:Math.random()<.5?'#fff59d':'#ffeb3b',r:rand(1.5,3)});
+  if(cur>=PICHU_ALERTE&&!S.amiWarn){S.amiWarn=true;banner('⚡ Pichu est sur le point d\'évoluer !')}
+  if(cur>=PICHU_EVOLUTION_SANS_DEGATS)evolvePichu()}
+ else if(S.stoneT>0){S.stoneT-=dt;if(S.stoneT<=1.5&&!S.stoneMsg){S.stoneMsg=true;banner('⚡ La Pierre Foudre commence à réagir…')}
+  if(S.stoneT<=0){S.stoneT=0;S.stoneHeld=false;if(p.stage===1)evolveRaichu()}}}
+function evolvePichu(){const p=S.p,ps=p.stage,pe=p.evolved;p.stage=1;p.evolved=true;recalc();p.hp=Math.min(p.maxHp,p.hp+p.maxHp*PIKACHU_SOIN);
+ banner('⚡ Pichu évolue en Pikachu ! ⚡');startEvo(ps,pe);if(S.stoneHeld){S.stoneT=PIERRE_ATTENTE+1.5;S.stoneMsg=false}}
+function evolveRaichu(){const p=S.p,ps=p.stage,pe=p.evolved;p.stage=2;p.evolved=true;recalc();p.hp=p.maxHp;banner('⚡ Pikachu évolue en Raichu ! ⚡');startEvo(ps,pe)}
+/* ===== V0.65 : DANGER_WARNING — alerte directionnelle réutilisable (bord ou coin de l'écran) =====
+   addWarning({src:ennemi ou x,y, icon, col, dur, blink}) : disparaît après dur ou dès que la source est visible. */
+const DANGER_WARNING={add:o=>addWarning(o)};
+function addWarning(o){if(o.src)S.warns=S.warns.filter(w=>w.src!==o.src);S.warns.push(Object.assign({t:0,dur:1,icon:'⚠️',col:'#d7b98e',blink:true,x:o.src?o.src.x:0,y:o.src?o.src.y:0},o))}
+function updateWarnings(dt){for(const w of S.warns){w.t+=dt;if(w.src){if(w.src.dead)w.t=w.dur;else{w.x=w.src.x;w.y=w.src.y;if(onScreen(w.src))w.t=w.dur}}}S.warns=S.warns.filter(w=>w.t<w.dur)}
+function drawWarnings(){const p=S.p;for(const w of S.warns){const dx=w.x-p.x,dy=w.y-p.y;if(!dx&&!dy)continue;
+  const cx=W/2,cy=H/2,mL=SA.l+38,mR=SA.r+38+(TOUCH?UI.btn+12:0),mT=SA.t+50,mB=SA.b+44;
+  const hw=dx>0?W/2-mR:W/2-mL,hh=dy>0?H/2-mB:H/2-mT,f=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),ex=cx+dx*f,ey=cy+dy*f;
+  if(w.blink&&Math.floor(w.t*8)%2)continue;
+  const a=Math.atan2(-dy,-dx);ctx.save();ctx.translate(ex,ey);
+  ctx.fillStyle='rgba(20,12,4,.78)';ctx.strokeStyle=w.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,27,0,7);ctx.fill();ctx.stroke();
+  ctx.save();ctx.rotate(a);ctx.fillStyle=w.col;ctx.beginPath();ctx.moveTo(42,0);ctx.lineTo(30,-9);ctx.lineTo(30,9);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(w.icon,0,1);ctx.textBaseline='alphabetic';ctx.restore()}}
 /* ===== V0.60 : évolution = aimant XP + écran nettoyé + transition lumineuse douce ===== */
 function startEvo(ps,pe){
  S.evoAnim={t:0,ps,pe,ringDone:false};
@@ -1275,7 +1382,7 @@ function updateGlitch(dt){const Dk=S.dark,p=S.p;
    Dk.holes.push({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,w:rand(50,110)*(1+0.3*k),h:rand(40,100)*(1+0.3*k),t:0,warn:0.9,life:rand(4,6),seed:Math.random()*999})}}
  p.inHole=false;
  for(const q of Dk.holes){q.t+=dt;if(q.t<q.warn)continue;
-  if(!S.dash&&Math.abs(p.x-q.x)<q.w/2+p.r*0.4&&Math.abs(p.y-q.y)<q.h/2+p.r*0.4){p.inHole=true;const d=p.maxHp*TROU_DEGATS*dt;p.hp-=d;Dk.hd=(Dk.hd||0)+d;
+  if(!S.dash&&Math.abs(p.x-q.x)<q.w/2+p.hr*0.4&&Math.abs(p.y-q.y)<q.h/2+p.hr*0.4){p.inHole=true;const d=p.maxHp*TROU_DEGATS*dt;p.hp-=d;noteHit();Dk.hd=(Dk.hd||0)+d;
    if(Dk.hd>=4){S.nums.push({x:p.x,y:p.y-34,v:'-'+Math.round(Dk.hd)+' ▓',life:0.8,c:'#bdbdbd',big:1});Dk.hd=0}}}
  Dk.holes=Dk.holes.filter(q=>q.t<q.warn+q.life);
  if(Dk.gb>0)Dk.gb-=dt;Dk.gbNext-=dt;
@@ -1311,9 +1418,9 @@ function drawGlitchScreen(){const Dk=S.dark,R=GLX.reduit,k=Math.min(1,Dk.t/MISSI
  if(!SCAN){const c=document.createElement('canvas');c.width=4;c.height=4;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,4,1);SCAN=ctx.createPattern(c,'repeat')}
  ctx.save();ctx.globalAlpha=(R?0.1:0.22)*k;ctx.fillStyle=SCAN;ctx.fillRect(0,0,W,H);ctx.restore(); /* lignes de scan */
  if(Dk.gb>0&&!R){
-  for(let i=0;i<(ALLEGE?3:6);i++){const y=Math.random()*H|0,h=rand(6,40)|0,dx=rand(-30,30)|0;try{ctx.drawImage(cv,0,y,W,h,dx,y,W,h)}catch(err){}} /* image déchirée */
+  for(let i=0;i<(ALLEGE?3:6);i++){const y=Math.random()*H|0,h=rand(6,40)|0,dx=rand(-30,30)|0;try{ctx.drawImage(cv,0,y*DPR,cv.width,h*DPR,dx,y,W,h)}catch(err){} /* V0.65 : coordonnées en pixels réels */} /* image déchirée */
   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.35;ctx.fillStyle='#ff0040';ctx.fillRect(0,rand(0,H),W,rand(3,14));ctx.fillStyle='#00e5ff';ctx.fillRect(0,rand(0,H),W,rand(3,14));ctx.restore();
-  if(!ALLEGE){ctx.save();ctx.globalAlpha=.16;ctx.globalCompositeOperation='lighter';try{ctx.drawImage(cv,5,0)}catch(err){}ctx.restore()}}} /* décalage RGB */
+  if(!ALLEGE){ctx.save();ctx.globalAlpha=.16;ctx.globalCompositeOperation='lighter';try{ctx.drawImage(cv,0,0,cv.width,cv.height,5,0,W,H)}catch(err){}ctx.restore()}}} /* décalage RGB */
 function clockTxt(){if(!S.dark)return fmt(S.clock);
  const base=fmt(S.clock),k=Math.floor(S.dark.t),pr=Math.min(0.85,S.dark.t/MISSINGNO_DELAI),G='▒░▓?#%&$';
  return base.split('').map((ch,i)=>(hash(k,i)<pr||(S.dark.gb>0&&Math.random()<.5))?G[Math.floor(hash(i,k)*G.length)]:ch).join('')}
@@ -1335,7 +1442,7 @@ function update(dt){
  /* V0.57 : chrono principal figé pendant le combat contre Mewtwo (la Menace, elle, continue avec S.t) */
  if(S.mewtwo&&S.mewtwo.dead){S.mwTime=S.t-(S.mwStart||S.t);S.mewtwo=null;S.won=true;S.mode='win';if(!pikaOk()){setPika();S.newPika=true} /* V0.62 */endScreen(true);return} /* V0.61 : la défaite de Mewtwo termine le niveau */
  if(!S.mewtwo&&!S.evoAnim)S.clock+=dt; /* V0.60 : chrono aussi figé pendant l'animation d'évolution */
- {const p=S.p,near=(p.lvl===14&&p.stage<1&&S.st!=='pikachu')||(p.lvl===NIVEAU_EVO_FINALE-1&&p.stage<2); /* V0.60 : la lumière baisse doucement avant une évolution */
+ {const p=S.p,near=(p.lvl===14&&p.stage<1&&S.st!=='pikachu')||(p.lvl===NIVEAU_EVO_FINALE-1&&p.stage<2&&S.st!=='pikachu'); /* V0.60 : la lumière baisse doucement avant une évolution */
   S.dim=(S.dim||0)+((near?APPROCHE_EVO_SOMBRE:0)-(S.dim||0))*Math.min(1,dt*0.5)}
  let mx=0,my=0;
  if(keys.KeyW||keys.KeyZ||keys.ArrowUp)my--;if(keys.KeyS||keys.ArrowDown)my++;
@@ -1347,6 +1454,7 @@ function update(dt){
  else if(m>0){const spd=p.speed*(p.inHole?TROU_RALENTI:1);mx/=m;my/=m;p.x+=mx*spd*dt;p.y+=my*spd*dt;p.dx=mx;p.dy=my;if(mx)p.face=mx<0?-1:1;p.walk+=dt*12}
  p.inv-=dt;p.hp=Math.min(p.maxHp,p.hp+p.regen*dt);
  trackMap(dt); /* V0.64 : distance, zones, chemin, lieux secrets */
+ updateFriendship(dt);updateWarnings(dt); /* V0.65 */
  if(S.dark&&!S.evoAnim){updateDark(dt);updateGlitch(dt);updateInversion(dt)} /* V0.64 */ /* V0.61 */
  if(S.evoAnim){updateEvo(dt);updateGems()} /* V0.60 : pendant l'évolution, seuls l'XP attirée et les effets continuent */
  else{updateSpawns();updateWeapons();updateProj();updateEnemies();updateForms();updateIdle();updateHazards();updateGems()} /* V0.55 */
@@ -1416,7 +1524,7 @@ function endScreen(win,quit){ /* V0.59 : quit = partie abandonnée ; V0.61 : vic
  const bottom=(win&&!dk)?`<div class="pmenu" style="margin:10px 0"><button class="pbtn sel" data-a="fin">🏆 Terminer <small>(Entrée)</small></button><button class="pbtn quit" data-a="cont">👾 Continuer… ? <small>(C)</small></button></div>`
   :`<p class="blink" style="margin-top:12px">${TOUCH?'Touche l\'écran':'Appuie sur <b>Entrée</b>'} pour revenir au choix du starter</p>`;
  ov.innerHTML=`<div class="wrap"><h1${dk?' style="color:#d0d0e0;text-shadow:3px 3px 0 #333"':''}>${title}</h1>
- ${recHTML(rec,extra)}
+ ${''}${recHTML(rec,extra)}
  ${(win&&!dk&&S.newPika)?pikaBox():''}
    ${bottom}</div>`;
  ov.querySelectorAll('.pbtn').forEach(b=>b.addEventListener(TAP,ev=>{ev.stopPropagation();ev.preventDefault();if(b.dataset.a==='fin'){S=null;showSelect()}else continueDark()}))}
@@ -1431,17 +1539,17 @@ function buildRec(res){const p=S.p;
  const dmg=Object.entries(S.dmgS).filter(([k,v])=>v.d>=1).sort((a,b)=>b[1].d-a[1].d).map(([k,v])=>[k,Math.round(v.d),v.k]);
  return {id:S.recId,date:Date.now(),st:S.st,stage:p.stage||0,nm:curName(),res,won:!!S.won,clock:Math.min(S.clock,NIVEAU_DUREE),t:S.t,
   mw:(S.won&&S.mwTime!=null)?S.mwTime:null,mn:S.dark&&S.dark.mn?(S.dark.mnT||0):null,lvl:p.lvl,kills:S.kills,dmg,
-  dist:Math.round(S.dist/PX_PAR_METRE),zones:S.explored.size,ver:VERSION,
+  dist:Math.round(S.dist/PX_PAR_METRE),zones:S.explored.size,ver:VERSION,serie:Math.max(S.best,S.t-S.hitT),chemin:S.st==='pikachu'?['Pichu','Pikachu','Raichu'].slice(0,(p.stage||0)+1).join(' → '):null, /* V0.65 */
   w:Object.keys(S.w).map(k=>S.evo[k]?EVOS[S.evo[k]].ic+' '+EVOS[S.evo[k]].nm:WEAPONS[k].ic+' '+WEAPONS[k].nm+' '+S.w[k]),
   pas:Object.keys(S.pas).map(k=>PASSIVES[k].ic+' '+PASSIVES[k].nm+' '+S.pas[k]),
   got:Object.keys(GEMS).filter(k=>S.got[k]).map(k=>[k,S.got[k]])}}
 function loadHist(){let H=null;try{H=JSON.parse(localStorage.getItem(HISTO_CLE)||'null')}catch(err){}
- if(!H||!Array.isArray(H.list))H={list:[],stats:{wins:{},kills:0,lvl:0,mn:0,parties:0}};if(!H.stats.wins)H.stats.wins={};return H}
+ if(!H||!Array.isArray(H.list))H={list:[],stats:{wins:{},kills:0,lvl:0,mn:0,parties:0,serie:0}};if(!H.stats)H.stats={};if(!H.stats.wins)H.stats.wins={};return H}
 function saveHist(H){try{localStorage.setItem(HISTO_CLE,JSON.stringify(H))}catch(err){}}
 function saveRec(r){const H=loadHist(),i=H.list.findIndex(x=>x.id===r.id),old=i>=0?H.list[i]:null;
  if(r.won&&!(old&&old.won))H.stats.wins[r.st]=(H.stats.wins[r.st]||0)+1;
  if(!old)H.stats.parties=(H.stats.parties||0)+1;
- H.stats.kills=Math.max(H.stats.kills||0,r.kills);H.stats.lvl=Math.max(H.stats.lvl||0,r.lvl);if(r.mn)H.stats.mn=Math.max(H.stats.mn||0,r.mn);
+ H.stats.kills=Math.max(H.stats.kills||0,r.kills);if(r.serie)H.stats.serie=Math.max(H.stats.serie||0,r.serie); /* V0.65 */H.stats.lvl=Math.max(H.stats.lvl||0,r.lvl);if(r.mn)H.stats.mn=Math.max(H.stats.mn||0,r.mn);
  if(old)H.list.splice(i,1);H.list.unshift(r);H.list=H.list.slice(0,HISTO_MAX);saveHist(H)}
 const RES={win:['🏆 Victoire','#2e7d32'],ko:['💫 K.O.','#c62828'],quit:['🚪 Abandon','#616161'],dark:['👾 MissingNo.','#4a148c']};
 function dmgBar(dm,mini){const tot=dm.reduce((a,x)=>a+x[1],0);if(!tot)return `<div class="dbar${mini?' mini':''}"></div>`;
@@ -1451,13 +1559,14 @@ function dmgLegend(dm){const tot=dm.reduce((a,x)=>a+x[1],0);if(!tot)return '<p s
 function recHTML(r,extra){
  return `<div class="box sumbox"><p>⏱️ Chrono : <b>${fmt(r.clock)}</b> • Temps réel survécu : <b>${fmt(r.t)}</b></p>
  ${r.mw!=null?`<p>🧬 Combat contre Mewtwo : <b>${fmt(r.mw)}</b></p>`:''}${r.mn!=null?`<p>👾 Temps survécu face à MissingNo. : <b>${fmt(r.mn)}</b></p>`:''}${extra||''}
- <p>🎯 Pokémon vaincus : <b>${nf(r.kills)}</b> • ⭐ Niveau <b>${r.lvl}</b> • ${r.nm}</p>
+ <p>🎯 Pokémon vaincus : <b>${nf(r.kills)}</b> • ⭐ Niveau <b>${r.lvl}</b> • ${r.nm}</p>${r.chemin?`<p>⚡ ${r.chemin}</p>`:''}
+   <p>🛡️ Meilleure série sans dégâts : <b>${r.serie!=null?fmt(r.serie):'—'}</b></p>
  <p>🚶 Distance parcourue : <b>${nf(r.dist)} m</b> • 🗺️ Zones explorées : <b>${r.zones}</b></p>
  <p style="font-size:13px">${(r.w||[]).join(' &nbsp; ')}${r.pas&&r.pas.length?' &nbsp;|&nbsp; '+r.pas.join(' &nbsp; '):''}</p>
  <div class="dtit">⚔️ Répartition des dégâts</div>${dmgBar(r.dmg||[])}${dmgLegend(r.dmg||[])}
  ${r.got&&r.got.length?`<p style="font-size:13px;margin-top:6px">${r.got.map(([k,n])=>GEMS[k]?`${GEMS[k].nm} ×${n}`:'').join(' • ')}</p>`:''}
  <p style="font-size:11px;opacity:.6">Poké Survivor ${r.ver||VERSION}</p></div>`}
-function recImg(r){const k=r.st+(r.stage===2?'_2':r.stage===1?'_1':'');return PORTRAITS[k]||PORTRAITS[r.st]||''}
+function recImg(r){let k=r.st+(r.stage===2?'_2':r.stage===1?'_1':'');if(r.st==='pikachu'&&(!r.ver||r.ver<'V0.65'))k=r.stage>=1?'pikachu_2':'pikachu_1'; /* V0.65 : anciennes parties (Pikachu au départ) */return PORTRAITS[k]||PORTRAITS[r.st]||''}
 function recDate(r){try{return new Date(r.date).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(err){return ''}}
 function lastBox(){const H=loadHist(),r=H.list[0];
  if(!r)return `<div class="box lastbox"><h3>📜 Dernière partie</h3><p>Aucune partie jouée pour l'instant.</p><p><button class="tipbtn" id="histBtn">📜 Historique (R)</button></p></div>`;
@@ -1470,7 +1579,7 @@ function lastBox(){const H=loadHist(),r=H.list[0];
 const MENU={v:'select',sel:0,conf:false};
 function histStats(H){const mnBest=Math.max(getRec(),H.stats.mn||0);
  const wins=STARTER_IDS.filter(id=>H.stats.wins[id]).map(id=>`${STARTERS[id].nm} ×${H.stats.wins[id]}`).join(' • ')||'aucune';
- return `<div class="box" style="display:inline-block;margin-bottom:6px"><h3>🏅 Records</h3><p>👾 Meilleur temps face à MissingNo. : <b>${fmt(mnBest)}</b> • 🎯 Plus de K.O. : <b>${nf(H.stats.kills||0)}</b> • ⭐ Plus haut niveau : <b>${H.stats.lvl||0}</b></p><p>🏆 Victoires : ${wins} • Parties jouées : <b>${H.stats.parties||0}</b></p></div>`}
+ return `<div class="box" style="display:inline-block;margin-bottom:6px"><h3>🏅 Records</h3><p>👾 Meilleur temps face à MissingNo. : <b>${fmt(mnBest)}</b> • 🎯 Plus de K.O. : <b>${nf(H.stats.kills||0)}</b> • ⭐ Plus haut niveau : <b>${H.stats.lvl||0}</b> • 🏅 Record sans dégâts : <b>${H.stats.serie?fmt(H.stats.serie):'—'}</b></p><p>🏆 Victoires : ${wins} • Parties jouées : <b>${H.stats.parties||0}</b></p></div>`}
 function showHist(){MENU.v='hist';const H=loadHist(),L=H.list;MENU.sel=Math.min(MENU.sel,Math.max(0,L.length-1));
  ov.classList.remove('hidden');
  ov.innerHTML=`<div class="wrap"><h2>📜 Historique des parties</h2>${histStats(H)}
@@ -1483,7 +1592,7 @@ function showHist(){MENU.v='hist';const H=loadHist(),L=H.list;MENU.sel=Math.min(
  ov.querySelectorAll('.pbtn').forEach(b=>b.addEventListener(TAP,ev=>{ev.stopPropagation();ev.preventDefault();histAction(b.dataset.a)}));
  const se=ov.querySelector('.hrow.sel');if(se&&se.scrollIntoView)try{se.scrollIntoView({block:'nearest'})}catch(err){}}
 function histAction(a){if(a==='back'){MENU.conf=false;MENU.v='select';showSelect()}
- else if(a==='clear'){if(!MENU.conf){MENU.conf=true;showHist()}else{MENU.conf=false;const H=loadHist();H.list=[];H.stats={wins:{},kills:0,lvl:0,mn:0,parties:0};saveHist(H);MENU.sel=0;showHist()}}}
+ else if(a==='clear'){if(!MENU.conf){MENU.conf=true;showHist()}else{MENU.conf=false;const H=loadHist();H.list=[];H.stats={wins:{},kills:0,lvl:0,mn:0,parties:0,serie:0};saveHist(H);MENU.sel=0;showHist()}}}
 function showDetail(){const H=loadHist(),r=H.list[MENU.sel];if(!r){showHist();return}MENU.v='detail';const R=RES[r.res]||RES.ko;
  ov.classList.remove('hidden');
  ov.innerHTML=`<div class="wrap"><h2><img src="${recImg(r)}" style="width:46px;height:46px;vertical-align:middle"> ${r.nm} <span class="hres" style="background:${R[1]};font-size:16px">${R[0]}</span></h2><p style="opacity:.8">${recDate(r)}</p>
@@ -1599,9 +1708,9 @@ function render(){
  for(const F of S.forms){const sx=X(F.x),sy=Y(F.y),pulse=.6+.4*Math.sin(S.t*10); /* V0.55 formations */
   if(F.kind==='spiral'){ctx.strokeStyle=`rgba(170,80,255,${.85*pulse})`;ctx.lineWidth=3;ctx.setLineDash([12,9]);
    ctx.beginPath();ctx.arc(sx,sy,F.R,0,7);ctx.stroke();
-   if(F.rings>1){ctx.beginPath();ctx.arc(sx,sy,F.R+(F.rings-1)*SPIRALE_ECART,0,7);ctx.stroke()} /* V0.57 : bord extérieur */
+   if(F.rings>1){ctx.beginPath();ctx.arc(sx,sy,F.R+(F.rings-1)*(F.ec||SPIRALE_ECART),0,7);ctx.stroke()} /* V0.57 : bord extérieur */
    ctx.beginPath();for(let k=0;k<=60;k++){const q=k/60,rr=F.R-(F.R-F.Rmin)*q,an=F.ang+q*(F.R-F.Rmin)/F.shrink*F.spin;ctx.lineTo(sx+Math.cos(an)*rr,sy+Math.sin(an)*rr)}ctx.stroke();ctx.setLineDash([]);
-   ctx.fillStyle='rgba(170,80,255,.14)';ctx.beginPath();ctx.arc(sx,sy,F.R+((F.rings||1)-1)*SPIRALE_ECART,0,7);ctx.fill()}
+   ctx.fillStyle='rgba(170,80,255,.14)';ctx.beginPath();ctx.arc(sx,sy,F.R+((F.rings||1)-1)*(F.ec||SPIRALE_ECART),0,7);ctx.fill()}
   else{const LY=F.layers||[{ro:0,g:(F.gaps||[0])[0],gw:F.gw||0.55}]; /* V0.61 : dessin des 2 cercles et de leurs sorties */
    LY.forEach((ly,li)=>{const RR=F.R+ly.ro;ctx.strokeStyle='rgba(140,110,80,.35)';ctx.lineWidth=40;ctx.beginPath();ctx.arc(sx,sy,RR,0,7);ctx.stroke();
     const g=ly.g;ctx.strokeStyle=`rgba(118,255,3,${.95*pulse})`;ctx.lineWidth=46;ctx.beginPath();ctx.arc(sx,sy,RR,g-ly.gw/2,g+ly.gw/2);ctx.stroke();
@@ -1623,6 +1732,10 @@ function render(){
  if(S.idle.t>=IDLE_WARN){const k=Math.min(1,(S.idle.t-IDLE_WARN)/(IDLE_MAX-IDLE_WARN)),bx=W/2-26,by=H/2-p.r-34; /* V0.55 jauge d'immobilité */
   ctx.font='20px Arial';ctx.textAlign='center';ctx.fillText('☁️',W/2,by-6);
   ctx.fillStyle='#000a';ctx.fillRect(bx,by,52,7);ctx.fillStyle=k<1?'#9ccc65':'#76ff03';ctx.fillRect(bx,by,52*k,7);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(bx,by,52,7)}
+ if(S.st==='pikachu'&&p.stage===0){const cur=Math.min(PICHU_EVOLUTION_SANS_DEGATS,S.t-S.hitT),k=cur/PICHU_EVOLUTION_SANS_DEGATS,y0=H/2+p.r+21; /* V0.65 : jauge d'Amitié, discrète */
+  const col=cur<15?'#fff59d':cur<30?'#ffeb3b':cur<40?'#ffd600':(Math.floor(S.t*6)%2?'#ffffff':'#ffeb3b');
+  ctx.fillStyle='#000a';ctx.fillRect(W/2-24,y0,48,4);ctx.fillStyle=S.amiFlash>0?'#ff5252':col;ctx.fillRect(W/2-24,y0,48*(S.amiFlash>0?1:k),4);
+  ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';const tx='⚡ Amitié '+Math.floor(cur)+' / '+PICHU_EVOLUTION_SANS_DEGATS+' s'+(S.stoneHeld?' • 💎':'');ctx.strokeText(tx,W/2,y0+14);ctx.fillStyle=col;ctx.fillText(tx,W/2,y0+14)}
  ctx.fillStyle='#222';ctx.fillRect(W/2-24,H/2+p.r+12,48,6);ctx.fillStyle=p.hp/p.maxHp>0.3?'#43a047':'#e53935';ctx.fillRect(W/2-24,H/2+p.r+12,48*Math.max(0,p.hp/p.maxHp),6);
  if(S.orbs){const E=S.evo.flammes;
   if(E){ctx.save();ctx.translate(W/2,H/2);for(let k=0;k<3;k++){ctx.rotate(S.orbAng*(k%2?-1:1)*.5);const gr=ctx.createRadialGradient(0,0,60,0,0,175);gr.addColorStop(0,'rgba(255,120,0,0)');gr.addColorStop(.6,'rgba(255,120,0,.13)');gr.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,175,k,k+4.2);ctx.arc(0,0,60,k+4.2,k,true);ctx.fill()}ctx.restore()}
@@ -1646,10 +1759,7 @@ function render(){
   if(sx<0||sx>W||sy<0||sy>H){const a=Math.atan2(sy-H/2,sx-W/2),R=Math.min(W,H)/2-70,ex=W/2+Math.cos(a)*R,ey=H/2+Math.sin(a)*R;
    ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle=`hsl(${(S.t*120)%360},100%,60%)`;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-12,-12);ctx.lineTo(-6,0);ctx.lineTo(-12,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
    ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillStyle='#ff80ab';ctx.fillText(g.foudre?'PIERRE FOUDRE':g.aimant?'AIMANT XP':'HYPER POTION',ex,ey-18)}}
- for(const e of S.enemies){if(e.type!=='ronflex'||!e.first||e.dead)continue;const sx=X(e.x),sy=Y(e.y); /* V0.60 : flèche RONFLEX pendant son 1er saut */
-  if(sx<0||sx>W||sy<0||sy>H){const a=Math.atan2(sy-H/2,sx-W/2),R=Math.min(W,H)/2-55,ex=W/2+Math.cos(a)*R,ey=H/2+Math.sin(a)*R;
-   ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='rgba(255,40,40,.95)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-6,0);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-   ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('RONFLEX →',ex,ey-20);ctx.fillStyle='#ff8a80';ctx.fillText('RONFLEX →',ex,ey-20)}}
+ /* V0.65 : l'ancienne flèche RONFLEX est remplacée par DANGER_WARNING (drawWarnings) */
  if(S.mewtwo&&!S.mewtwo.dead){const m=S.mewtwo,sx=X(m.x),sy=Y(m.y); /* V0.57 : flèche vers Mewtwo hors écran */
   if(sx<0||sx>W||sy<0||sy>H){const a=Math.atan2(sy-H/2,sx-W/2),ex=W/2+Math.cos(a)*(Math.min(W,H)/2-40),ey=H/2+Math.sin(a)*(Math.min(W,H)/2-40);
    ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='rgba(255,64,200,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-12,-12);ctx.lineTo(-6,0);ctx.lineTo(-12,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
@@ -1657,6 +1767,7 @@ function render(){
  ctx.restore();
  if(S.dark){drawDarkFx();drawGlitchScreen();drawInversion()} /* V0.64 */ /* V0.62 */ /* V0.61 */
  drawDimEvo(); /* V0.60 */
+ drawWarnings(); /* V0.65 */
  drawHUD();
  if(S.mode==='levelup'&&S.choices.length){ /* V0.4 : secours, choix aussi affichés dans le jeu */
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,H-150,W,66);ctx.textAlign='center';ctx.font='bold '+Math.round(18*Math.min(1,W/900))+'px Arial'; /* V0.60 */ctx.fillStyle='#FFD93B';
@@ -1675,7 +1786,7 @@ function drawHUD(){
  ctx.textAlign='center';ctx.font='bold 30px Arial';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(clockTxt(),W/2,52);ctx.fillStyle=S.dark?'#c8c8d8':S.mewtwo?'#ff80ab':'#fff';ctx.fillText(clockTxt(),W/2,52);ctx.fillStyle='#fff';
  ctx.font='12px Arial';ctx.fillText(S.dark?'▒▒ ??? ▒▒':S.mewtwo?'⏸️ CHRONO FIGÉ — bats Mewtwo !':'Objectif : bats Mewtwo ('+fmt(NIVEAU_DUREE)+')',W/2,68);
  if(TOUCH){ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('Poké Survivor '+VERSION,W/2,H-6-SA.b)}else{ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('Poké Survivor '+VERSION,W-8,H-8)}ctx.fillStyle='#fff';ctx.textAlign='center'; /* V0.60 */
- const RX=W-12-SA.r-(TOUCH?66:0),NAR=W<520; /* V0.60 : laisse la place aux boutons tactiles */
+ const RX=W-12-SA.r-(TOUCH?UI.btn+14:0),NAR=W<520; /* V0.65 : selon la taille des boutons */ /* V0.60 : laisse la place aux boutons tactiles */
  ctx.textAlign='right';ctx.font='bold 18px Arial';{const kt=killsTxt();ctx.strokeText(kt,RX,NAR?112:46);ctx.fillText(kt,RX,NAR?112:46)} /* V0.62 : compteur brouillé */
  ctx.font='bold 14px Arial';ctx.strokeText('❤️ '+Math.ceil(p.hp)+' / '+p.maxHp,RX,NAR?134:68);ctx.fillText('❤️ '+Math.ceil(p.hp)+' / '+p.maxHp,RX,NAR?134:68);
  {const th=threat(),c=th<3?'#8bc34a':th<6?'#ffc107':th<10?'#ff7043':'#e040fb',txt='☠️ Menace ×'+th.toFixed(1); /* V0.5 */
@@ -1684,10 +1795,12 @@ function drawHUD(){
  if(showLegend){const ks=Object.keys(GEMS).filter(k=>k!=='foudre'||S.st==='pikachu'); /* V0.62 */ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(8,26,262,ks.length*24+26); /* V0.58 : légende élargie */ctx.font='bold 12px Arial';ctx.fillStyle='#FFD93B';ctx.fillText('OBJETS  (H = masquer)',16,42);
   ks.forEach((k,i)=>{const y=60+i*24;ctx.drawImage(gemSprite(k),10,y-17,30,30);ctx.font='12px Arial';ctx.fillStyle='#fff';ctx.fillText(`${GEMS[k].nm} : ${GEMS[k].ds}`,42,y+3)})}
  else{ctx.font='12px Arial';ctx.fillStyle='#fff';ctx.fillText(TOUCH?'🍬 = afficher les objets':'H = afficher les objets',10+SA.l,38)}
- const row=(obj,DEF,yy,slots)=>{let xx=TOUCH?W-SA.r-10-slots*44:10; /* V0.64 : cases vides = places restantes */ /* V0.60 : inventaire à droite sur tactile (joystick à gauche) */for(const k in obj){const ev=DEF===WEAPONS&&S.evo[k];ctx.fillStyle=ev?'#ff9800cc':'#0009';ctx.fillRect(xx,yy-30,40,38);if(ev){ctx.strokeStyle='#ffd93b';ctx.lineWidth=2;ctx.strokeRect(xx,yy-30,40,38)}ctx.font='22px Arial';ctx.fillStyle='#fff';ctx.fillText(ev?EVOS[ev].ic:DEF[k].ic,xx+8,yy-4);
-  for(let i=0;i<(DEF===PASSIVES?pmax(k):MAXL);i++){ctx.fillStyle=i<obj[k]?'#ffd93b':'#555';ctx.fillRect(xx+3+i*7,yy+2,5,4)}xx+=44}
-  for(let i=Object.keys(obj).length;i<slots;i++){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.strokeRect(xx,yy-30,40,38);ctx.setLineDash([]);xx+=44}};
- row(S.w,WEAPONS,H-60-SA.b-(TOUCH?14:0),4);row(S.pas,PASSIVES,H-14-SA.b-(TOUCH?14:0),PASSIFS_MAX);
+ const Z=UI.slot,G=Z+4,row=(obj,DEF,yy,slots)=>{let xx=TOUCH?W-SA.r-10-slots*G:10+SA.l; /* V0.65 : taille selon l'écran ; V0.64 : cases vides = places restantes */
+  for(const k in obj){const ev=DEF===WEAPONS&&S.evo[k];ctx.fillStyle=ev?'#ff9800cc':'#0009';ctx.fillRect(xx,yy-Z+10,Z,Z-2);if(ev){ctx.strokeStyle='#ffd93b';ctx.lineWidth=2;ctx.strokeRect(xx,yy-Z+10,Z,Z-2)}
+   ctx.font=Math.round(Z*.55)+'px Arial';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(ev?EVOS[ev].ic:DEF[k].ic,xx+Z*.2,yy-Z*.1);
+   const pm=DEF===PASSIVES?pmax(k):MAXL,pw=(Z-6)/pm;for(let i=0;i<pm;i++){ctx.fillStyle=i<obj[k]?'#ffd93b':'#555';ctx.fillRect(xx+3+i*pw,yy+2,Math.max(2,pw-2),4)}xx+=G}
+  for(let i=Object.keys(obj).length;i<slots;i++){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.strokeRect(xx,yy-Z+10,Z,Z-2);ctx.setLineDash([]);xx+=G}};
+ const yB=H-14-SA.b-(TOUCH?14:0);row(S.w,WEAPONS,yB-(Z+6),4);row(S.pas,PASSIVES,yB,PASSIFS_MAX);
  if(showMap){const ks=Object.keys(GEMS).filter(k=>k!=='foudre'||S.st==='pikachu'),y0=showLegend?26+ks.length*24+26+8:48,lim=H-(TOUCH?JR*2+70:110)-SA.b-y0-14;
   const sz=Math.min(MINICARTE_TAILLE,Math.round(Math.min(W,H)*0.26),lim);if(sz>=60)drawMiniMap(10+SA.l,y0,sz)} /* V0.64 : mini-carte (masquée s'il n'y a pas la place) */
  const boss=S.enemies.find(e=>e.boss);
@@ -1745,13 +1858,17 @@ const TIPS=[
  {c:'conseil',img:'w:ecume',t:'Carapuce commence avec Écume : ses bulles traversent de plus en plus d\'ennemis en montant de niveau.'}, /* V0.61 */
  {c:'objet',img:'ic:🎯',t:'Multi-Coups a 3 niveaux : chacun ajoute +1 projectile, rebond, orbe, rayon ou vague, sur presque toutes les attaques !'},
  {c:'fusion',img:'ic:🏄',t:'Écume niveau 5 + Multi-Coups = Surf, qui remplace Écume : +1 vague géante par niveau de Multi-Coups.'},
- {c:'danger',img:'e:fantominus',t:'La spirale compte maintenant 192 Fantominus : perce-la au début, quand ils sont encore espacés.'},
+ {c:'danger',img:'e:fantominus',t:'La spirale de Fantominus est plus serrée et tourne plus vite : perce-la au début, quand ils sont encore espacés.'},
  {c:'danger',img:'e:racaillou',t:'Le double anneau de Racaillou a deux sorties proches : sors par la première, puis glisse vers la seconde.'},
  {c:'conseil',img:'e:mewtwo',t:'Bats Mewtwo pour terminer le niveau !'},
- {c:'conseil',img:'ic:🔒',t:'Bats Mewtwo une première fois : un Pokémon secret pourrait bien te suivre…'}, /* V0.62 */
- {c:'conseil',img:'p:pikachu',pk:1,t:'Pikachu est très rapide mais fragile. Son Éclair rebondit d\'ennemi en ennemi : Multi-Coups ajoute 1 rebond par niveau.'},
- {c:'danger',img:'p:pikachu',pk:1,t:'Statik : un ennemi qui touche Pikachu peut être paralysé 1 s. Un ennemi paralysé subit +15 % de dégâts !'},
- {c:'objet',img:'g:foudre',pk:1,t:'Avec Pikachu, le premier boss lâche une Pierre Foudre : ramasse-la pour évoluer en Raichu.'},
+ {c:'conseil',img:'ic:🔒',t:'Bats Mewtwo une première fois : un petit Pokémon électrique pourrait bien te suivre…'}, /* V0.62 */
+ {c:'conseil',img:'p:pikachu',pk:1,t:'Pichu est très rapide mais fragile. Son Éclair rebondit d\'ennemi en ennemi : Multi-Coups ajoute 1 rebond par niveau.'},
+ {c:'danger',img:'p3:pikachu',pk:1,t:'Statik (Pikachu et Raichu) : un ennemi qui les touche peut être paralysé 1 s. Un ennemi paralysé subit +15 % de dégâts !'},
+ {c:'objet',img:'g:foudre',pk:1,t:'Une Pierre Foudre trouvée par Pichu est gardée jusqu\'à son évolution en Pikachu.'}, /* V0.65 */
+ {c:'conseil',img:'p:pikachu',pk:1,t:'Pichu adore les Dresseurs prudents ! Évite tout dégât pendant 45 secondes pour le faire évoluer.'},
+ {c:'danger',img:'ic:💔',pk:1,t:'Un seul dégât remet l\'Amitié de Pichu à zéro.'},
+ {c:'danger',img:'e:ronflex',t:'Une alerte sur le bord de l\'écran ? Ronflex prépare son saut de ce côté !'},
+ {c:'danger',img:'e:fantominus',t:'Certains cercles tournent plus vite : cherche l\'ouverture au lieu de rester au centre !'},
  {c:'conseil',img:'w:viveatk',pk:1,t:'Vive-Attaque envoie une ombre de Pikachu à travers les ennemis : chaque niveau de Multi-Coups ajoute une ombre.'}, /* V0.63 */
  {c:'fusion',img:'w:eclair',pk:1,t:'Éclair niv. 5 + Tonnerre, à partir du niveau 36 = Fatal-Foudre, un énorme éclair en chaîne qui électrifie le sol.'},
  {c:'danger',img:'ic:▓',t:'Dans la fin sombre, évite les trous de code noirs : ils ralentissent et font mal. Le contour gris prévient avant qu\'ils s\'ouvrent.'},
@@ -1846,12 +1963,12 @@ function cmdsBox(){return TOUCH?`<div class="box"><h3>🎮 Commandes</h3>
   <p>Touche une <b>carte</b> pour choisir une capacité</p><p><b>⏸</b> = pause • <b>🍬</b> = légende des objets</p><p>Astuces : flèches <b>◀ ▶</b> • <b>🗺️</b> = mini-carte</p></div>
 `:`<div class="box"><h3>🎮 Commandes</h3>
   <p>Déplacements : <b>ZQSD</b> / <b>WASD</b> / <b>Flèches</b></p><p>Attaques <b>automatiques</b> — aucun clic</p>
-  <p>Capacités : <b>1 / 2 / 3</b> ou <b>← →</b> + <b>Entrée</b></p><p>Pause : <b>P</b> / <b>Échap</b> • Légende : <b>H</b></p><p>Astuces : <b>A</b> = précédente • <b>E</b> = suivante</p><p>Historique : <b>R</b> • Mini-carte : <b>M</b></p><p style="font-size:12px;opacity:.75;margin-top:6px">🧪 Mode test : <b>F1</b> = spirale de Fantominus • <b>F2</b> = anneau de Racaillou</p></div>
+  <p>Capacités : <b>1 / 2 / 3</b> ou <b>← →</b> + <b>Entrée</b></p><p>Pause : <b>P</b> / <b>Échap</b> • Légende : <b>H</b></p><p>Astuces : <b>A</b> = précédente • <b>E</b> = suivante</p><p>Historique : <b>R</b> • Mini-carte : <b>M</b></p>${''}</div>
 `}
 /* V0.62 : personnage secret */
 function tryStart(i){const id=STARTER_IDS[i];if(STARTERS[id].secret&&!pikaOk()){showSelect();const m=document.getElementById('lockmsg');if(m)m.textContent='🔒 Bats Mewtwo une première fois pour débloquer ce Pokémon !';return}newGame(id)}
-function lockedCard(i){return `<div class="card locked ${i===selIdx?'sel':''}" data-i="${i}"><img src="${PORTRAITS.pikachu_lock}"><div class="nm">???</div><span class="ty" style="background:#555">🔒 Secret</span><div class="ds">Un Pokémon très rapide attend ta première victoire…</div><div class="st">🔒 Bats Mewtwo une fois pour le débloquer.</div><div class="key">${i+1}</div></div>`}
-function pikaBox(){return `<div class="box tipbox" style="border-color:#f5c400;margin:12px auto 0"><div class="tiphead"><span class="tiptitle">🌱 La Chétifl'astuce</span><span class="tipcat" style="background:#f5c400;color:#222">⚡ Débloqué !</span></div><div class="tipbody"><div class="cheti" title="Chétiflor">${chetiSVG('epate')}</div><div class="bulle"><div class="intro" style="color:#c79100">Chééti ! Regarde derrière toi !</div><div class="bin"><div class="mini"><img src="${PORTRAITS.pikachu||portrait('pikachu')}"></div><div class="tiptxt"><b>Un Pikachu sauvage a suivi ta victoire !</b><br>Il est maintenant jouable dans le choix du starter.</div></div></div></div></div>`}
+function lockedCard(i){return `<div class="card locked ${i===selIdx?'sel':''}" data-i="${i}"><img src="${PORTRAITS.pikachu_lock}"><div class="nm">???</div><span class="ty" style="background:#555">🔒 Secret</span><div class="ds">Un petit Pokémon électrique attend ta première victoire…</div><div class="st">🔒 Bats Mewtwo une fois pour le débloquer.</div><div class="key">${i+1}</div></div>`}
+function pikaBox(){return `<div class="box tipbox" style="border-color:#f5c400;margin:12px auto 0"><div class="tiphead"><span class="tiptitle">🌱 La Chétifl'astuce</span><span class="tipcat" style="background:#f5c400;color:#222">⚡ Débloqué !</span></div><div class="tipbody"><div class="cheti" title="Chétiflor">${chetiSVG('epate')}</div><div class="bulle"><div class="intro" style="color:#c79100">Chééti ! Regarde derrière toi !</div><div class="bin"><div class="mini"><img src="${PORTRAITS.pikachu||portrait('pikachu')}"></div><div class="tiptxt"><b>Un Pichu sauvage a suivi ta victoire !</b><br>Il est maintenant jouable dans le choix du starter.</div></div></div></div></div>`}
 function showSelect(){MENU.v='select'; /* V0.64 */
  if(!PORTRAITS.bulbizarre)for(const id of STARTER_IDS){PORTRAITS[id]=portrait(id);
   PORTRAITS[id+'_1']=canvasOf(90,g=>{g.translate(0,8);DRAW_P[id](g,24,true,0.4)}).toDataURL();
@@ -1859,16 +1976,17 @@ function showSelect(){MENU.v='select'; /* V0.64 */
  if(!PORTRAITS.pikachu_lock)PORTRAITS.pikachu_lock=canvasOf(150,g=>{g.translate(0,10);DRAW_P.pikachu(g,36,false,0.4);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#1c1c2e';g.fillRect(0,0,150,150)}).toDataURL(); /* V0.62 : silhouette */
  const gemImg=k=>gemSprite(k).toDataURL();
  ov.classList.remove('hidden');
- ov.innerHTML=`<div class="wrap"><h1>⚡ POKÉ SURVIVOR ⚡<span class="ver">${VERSION}</span></h1><p style="font-size:13px;color:#ffe9a8;margin:0 0 4px">${VERSION} – mise à jour le ${MAJ_DATE}</p><p style="color:#ccc">Choisis ton starter de <b>Kanto</b> et survis <b>8 minutes</b>, puis bats <b>Mewtwo</b> !</p>${recLine()}<p id="lockmsg" style="color:#ffd54f;font-weight:bold;margin:2px 0"></p>
+ ov.innerHTML=`<div class="wrap"><h1>⚡ POKÉ SURVIVOR ⚡<span class="ver">${VERSION}</span></h1><p style="font-size:13px;color:#ffe9a8;margin:0 0 4px">${VERSION} – mise à jour le ${MAJ_DATE}</p><p style="color:#ccc">Choisis ton starter de <b>Kanto</b> et survis <b>8 minutes</b>, puis bats <b>Mewtwo</b> !</p>${recLine()}<p id="lockmsg" style="color:#ffd54f;font-weight:bold;margin:2px 0"></p>${''}
  <div class="cards">`+STARTER_IDS.map((id,i)=>{const s=STARTERS[id],w=WEAPONS[s.w];if(s.secret&&!pikaOk())return lockedCard(i);return `<div class="card ${i===selIdx?'sel':''}" data-i="${i}">
   <img src="${PORTRAITS[id]}"><div class="nm">${s.nm}</div><span class="ty" style="background:${s.col}">${s.ty}</span>
   <div class="ds">${s.ds}</div><div class="st">❤️ ${s.hp} PV • 💨 ${s.sp} • ⚔️ ×${s.dmg.toFixed(2)}</div>
-  <div class="st">Attaque de départ : <b>${w.ic} ${w.nm}</b> (dégâts ×2, recharge −30 %)</div><div class="atk">4 attaques : ${ALLOWED[id].map(k=>WEAPONS[k].ic+' '+WEAPONS[k].nm).join(' • ')}<br>${s.secret?'Évolue en <b>Raichu</b> avec la <b>Pierre Foudre</b> (lâchée par le 1er boss), sinon au niv. '+NIVEAU_EVO_FINALE:`Évolue en <b>${s.evo}</b> (niv. 15) puis <b>${s.evo2}</b> (niv. ${NIVEAU_EVO_FINALE})`}</div><div class="evos"><img src="${PORTRAITS[id+'_1']}" title="${s.evo}"><img src="${PORTRAITS[id+'_2']}" title="${s.evo2}"></div><div class="key">${i+1}</div></div>`}).join('')+`</div>
+  <div class="st">Attaque de départ : <b>${w.ic} ${w.nm}</b> (dégâts ×2, recharge −30 %)</div><div class="atk">4 attaques : ${ALLOWED[id].map(k=>WEAPONS[k].ic+' '+WEAPONS[k].nm).join(' • ')}<br>${s.secret?'<b>Pichu → Pikachu → Raichu</b><br>Pikachu : <b>'+PICHU_EVOLUTION_SANS_DEGATS+' s sans dégâts</b> • Raichu : <b>Pierre Foudre</b> (1er boss)':`Évolue en <b>${s.evo}</b> (niv. 15) puis <b>${s.evo2}</b> (niv. ${NIVEAU_EVO_FINALE})`}</div><div class="evos"><img src="${PORTRAITS[id+'_1']}" title="${s.evo}"><img src="${PORTRAITS[id+'_2']}" title="${s.evo2}"></div><div class="key">${i+1}</div></div>`}).join('')+`</div>
  <div class="row">${cmdsBox()} <div id="tipzone"></div> ${lastBox()}</div>
  <p style="margin-top:10px"><button class="tipbtn" id="glxBtn">👾 Effets glitch : ${GLX.reduit?'réduits':'normaux'} (G)</button></p>
  <p class="blink" style="margin-top:14px;font-size:20px">← → pour choisir, <b>Entrée</b> pour commencer • <b>A</b> / <b>E</b> : astuces</p></div>`;
  if(TOUCH){const bl=ov.querySelector('.blink');if(bl)bl.innerHTML='Touche un starter pour commencer'} /* V0.60 */ /* V0.58 : carrousel à la place des blocs Objets / Fusions / Dangers */
  afficherAstuces(document.getElementById('tipzone'));
+ 
  {const hb=document.getElementById('histBtn');if(hb)hb.addEventListener(TAP,ev=>{ev.stopPropagation();ev.preventDefault();MENU.sel=0;MENU.conf=false;showHist()})} /* V0.64 */
  {const gb=document.getElementById('glxBtn');if(gb)gb.addEventListener(TAP,ev=>{ev.stopPropagation();ev.preventDefault();toggleGlitch();showSelect()})} /* V0.62 */
  ov.querySelectorAll('.card').forEach(el=>el.addEventListener(TAP,e=>{e.stopPropagation();selIdx=+el.dataset.i;tryStart(selIdx)}))}
@@ -1888,8 +2006,10 @@ let LASTERR=null;
 function showErr(m){LASTERR={m:String(m).slice(0,160),t:6}}
 addEventListener('error',e=>showErr(e.message));
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ checkOrientation(); /* V0.65 */
+ if(orientationBlocked){try{render()}catch(err){}requestAnimationFrame(loop);return} /* V0.65 : en portrait, plus rien n'avance */
  document.body.classList.toggle('playing',!!(S&&S.mode==='play')); /* V0.60 : affiche les boutons tactiles en jeu */
- try{if(S&&S.mode==='play')update(dt)}catch(err){showErr('update: '+err.message)}
+ try{if(S&&S.mode==='play'){update(dt)}}catch(err){showErr('update: '+err.message)}
  try{render()}catch(err){showErr('render: '+err.message)}
  try{tipTick(dt)}catch(err){showErr('astuces: '+err.message)} /* V0.58 */
  try{if(S&&S.mode==='play'&&S.pendingLv>0&&!S.evoAnim)openLevelUp()}catch(err){showErr('levelup: '+err.message)}
@@ -1899,9 +2019,11 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
 /* V0.2 : données du jeu figées (non modifiables pendant la partie) */
 for(const o of[STARTERS,WEAPONS,PASSIVES,GEMS,ETYPES,EVOS]){Object.values(o).forEach(Object.freeze);Object.freeze(o)}
 Object.freeze(TIP_CATS);Object.freeze(CHETI_INTROS);Object.freeze(CHETI_MOOD);TIPS.forEach(Object.freeze);Object.freeze(TIPS);Object.freeze(DRAW_P);Object.freeze(DRAW_P3);Object.freeze(DRAW_E);Object.freeze(BOSS_PLAN);Object.values(ALLOWED).forEach(Object.freeze);Object.freeze(ALLOWED);
+
+migrateSave(); /* V0.65 */
+
 showSelect();requestAnimationFrame(loop);
 })();
 </script>
 </body>
 </html>
-<!-- reedeploy -->
